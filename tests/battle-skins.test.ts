@@ -15,9 +15,9 @@ describe("foeImage", () => {
 });
 describe("objectSprite", () => {
   it("has a stance, a strike and a hurt frame; a throw or flip is a strike", () => {
-    expect(objectSprite("chick")).toBe("/battle/party2/obj_chick_stance.png");
-    expect(objectSprite("tape", "hurt")).toBe("/battle/party2/obj_tape_hurt.png");
-    expect(objectSprite("phone", "throw")).toBe("/battle/party2/obj_phone_strike.png");
-    expect(objectSprite("pager", "assim")).toBe("/battle/party2/obj_pager_assim.png");
+    expect(objectSprite("chick")).toBe("/battle/party3/obj_chick_stance.png");
+    expect(objectSprite("tape", "hurt")).toBe("/battle/party3/obj_tape_hurt.png");
+    expect(objectSprite("phone", "throw")).toBe("/battle/party3/obj_phone_strike.png");
+    expect(objectSprite("pager", "assim")).toBe("/battle/party3/obj_pager_assim.png");
   });
 });

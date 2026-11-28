@@ -1534,3 +1534,33 @@ body:has(.game-menu) :is(.dlg-layer,.room .hud-left,.room .hud-tiles,.hud-host .
 .game-menu .settings .row.reset button.gm-btn.danger,.game-menu .settings .actions button.gm-btn.danger{background:rgba(192,55,46,.75);color:#f0aaa2;border:0}
 .game-menu .settings .row.reset button.gm-btn.danger:hover,.game-menu .settings .row.reset button.gm-btn.danger:focus-visible{background:rgba(192,55,46,.9);color:#fff}
 .game-menu .settings .email-in button{border:0;border-radius:0;background:var(--gm-bone);color:#121411;font:14px var(--gm-serif);letter-spacing:.2em;padding:7px 14px;text-shadow:none;cursor:pointer}
+
+/* ——— the fight's party: not a row, and fine (author 2026-11-28: 「有一个中间态，人物不是站在同一列排排站的，做到不拖动，但是素材
+   细腻，可以吗」) ———
+   The figures are the party3 set: each file is the figure at its own pixel size (about 65–90 pixels tall for an old thing,
+   96 for the player). Here each is shown twice that, exactly, unsmoothed: one of its pixels is two of the stage's, for
+   everyone. They stand in three ranks on the ground, by their feet (left = the middle of the feet, bottom = the foot
+   line); further up the frame is further away, and a little dimmer. No canvas, no 3D: the page's own lunges, rings,
+   numbers and hits work as before. */
+.bs-party,.boss-page.many .bs-party{left:0;bottom:0;width:1600px;height:900px;display:block;gap:0}
+.bs-party::before{display:none}
+.bs-member{position:absolute;transform:translateX(-50%)}
+.bs-member .bs-sprite,.bs-member.player .bs-sprite,.bs-member.object .bs-sprite,.bs-member.qkuro .bs-sprite,.boss-page.many .bs-member.object .bs-sprite,.boss-page.many .bs-member.player .bs-sprite{height:auto;zoom:2;image-rendering:pixelated}
+/* the player is the one person among small things, and stands nearest: three to one */
+.bs-member.player .bs-sprite,.boss-page.many .bs-member.player .bs-sprite{zoom:3}
+.bs-member[data-id="phone"]{left:150px;bottom:268px;z-index:1}
+.bs-member[data-id="iccard"]{left:316px;bottom:256px;z-index:1}
+.bs-member[data-id="dictionary"]{left:500px;bottom:270px;z-index:1}
+.bs-member[data-id="calculator"]{left:684px;bottom:258px;z-index:1}
+.bs-member[data-id="tape"]{left:232px;bottom:200px;z-index:2}
+.bs-member[data-id="camera"]{left:424px;bottom:208px;z-index:2}
+.bs-member[data-id="pager"]{left:612px;bottom:196px;z-index:2}
+.bs-member[data-id="qkuro"]{left:556px;bottom:142px;z-index:3}
+.bs-member[data-id="chick"]{left:782px;bottom:148px;z-index:3}
+.bs-member[data-id="player"]{left:962px;bottom:136px;z-index:3}
+.bs-member:is([data-id="phone"],[data-id="iccard"],[data-id="dictionary"],[data-id="calculator"]) .bs-sprite{filter:brightness(.92) contrast(1.02) drop-shadow(0 0 2px rgba(255,235,200,.25))}
+/* the chick has one drawing: gone over to the other side, it is the same drawing with the colour gone out of it */
+.bs-sprite[src*="obj_chick_assim"]{filter:saturate(.35) brightness(.7) drop-shadow(0 0 6px rgba(200,30,50,.8))}
+/* the second phase keeps its small party on the dark strip; the ranks are wider than the old row, so it sits a little right of where the row did */
+.boss-page.world.final .bs-party{left:50%;transform:translateX(calc(-50% + 96px)) scale(.6);transform-origin:50% 100%}
+
