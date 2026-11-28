@@ -26,7 +26,7 @@ The game is fully playable offline: Kuro's evening talk falls back to scripted l
 
 Kiro features used in this repository:
 
-- **Specs:** 83 spec folders under [`.kiro/specs/`](.kiro/specs) (as of 2026-11-17). Each holds a `requirements.md` written by Claude from the author's decisions; Kiro wrote `tasks.md` for 39 of them and `design.md` for 16, and implemented the rest from the requirements alone. 156 of the repository's 789 commits are Kiro's work (named in the subject, Kiro as co-author). Later changes are dated additions inside the same requirements ("Addition 2026-…", "Correction 2026-…").
+- **Specs:** 91 spec folders under [`.kiro/specs/`](.kiro/specs) (as of 2026-11-28). Each holds a `requirements.md` written by Claude from the author's decisions; Kiro wrote `tasks.md` for 42 of them and `design.md` for 19, and implemented the rest from the requirements alone. 116 of the repository's 971 commits name Kiro in the subject (its own work, or a spec written for it). Later changes are dated additions inside the same requirements ("Addition 2026-…", "Correction 2026-…").
 - **Steering:** 5 files under [`.kiro/steering/`](.kiro/steering). `product.md`, `voices.md` (the four text sources and their grammar), `tech.md` and `structure.md` are always included; `threejs.md` is included only for files under `src/room/**`.
 - **Agent hooks:** 3 `PostFileSave` hooks under [`.kiro/hooks/`](.kiro/hooks).
   - `validate-days-on-save` checks a saved day file.
@@ -45,7 +45,7 @@ Kiro features **not** used: MCP servers (there is no `.kiro/settings/mcp.json`),
   - the content in `content/` (days, replies, tasks, Kuro's days, profile and rubric, strings in zh and en);
   - every spec's requirements and the steering files.
   It also verifies each segment (typecheck, full test run, playing the changed days in a browser), and makes small fixes in `src/` and `tests/` itself when Kiro is idle (a CSS rule, a test's content expectation, a snapshot refreshed after checking it changed only in text); each such commit says so.
-- **Kiro** wrote the game code: everything in `src/`, `tests/`, `scripts/` and `.kiro/hooks/`.
+- **Kiro** wrote the game code: `src/`, `tests/`, `scripts/` and `.kiro/hooks/`, up to the last week of November. Then the author's Kiro credits ran low: from 2026-11-24 Claude Code also made fixes and features in `src/` and `tests/` directly (each such commit carries Claude as co-author and no Kiro in the subject), and the remaining credits went to whole features given to Kiro as specs (the last two: `hichat-polish`, `room-3d-room`).
   - It works from the steering and the specs, and keeps `tsc` clean and `vitest` green.
   - Content and code never cross. Kiro does not edit `content/`; when it had to, the log says so.
   - Kiro ran on Claude Opus 5.5 (the Kiro session metadata; `docs/kiro-log.md` itself does not name the model).
@@ -54,17 +54,17 @@ Kiro features **not** used: MCP servers (there is no `.kiro/settings/mcp.json`),
 
 Vite and TypeScript, no framework, one store. State is `f(day) ⊕ replay(events)`: every player action is an event, and replaying the same log gives the same state. The day is a counter advanced only by lying down; nothing reads the wall clock for story. Everything that is story lives in `content/` as data, read by strict loaders that fail at import, so `src/` holds no story string. The desktop is DOM. Object screens are canvases drawn at integer pixels. The room is a set of photographed stills you turn between, with the collapse drawn by a WebGL shader over them.
 
-## Numbers (from the tree, 2026-11-16)
+## Numbers (from the tree, 2026-11-28)
 
 | What | Number | Taken from |
 |---|---|---|
 | Days | 18 | `content/days/day-01.json` … `day-18.json` (directory listing); `validate-content` reports `days: 18 files, 0 problems` inside the test suite |
-| Tests | 2,536 passing in 180 files | `npx vitest run` |
-| Content files | 193 | directory listings of `content/` and its subfolders |
-| Specs | 76 folders (39 with `tasks.md`, 16 with `design.md`; the later ones are a single `requirements.md` each, the job in one page) | listings of `.kiro/specs/` |
+| Tests | 2,889 passing in 237 files | `npx vitest run` |
+| Content files | 215 | directory listings of `content/` and its subfolders |
+| Specs | 91 folders (42 with `tasks.md`, 19 with `design.md`; the later ones are a single `requirements.md` each, the job in one page) | listings of `.kiro/specs/` |
 | Steering files | 5 | listing of `.kiro/steering/` |
 | Hooks | 3 | listing of `.kiro/hooks/` |
-| Kiro log entries | 114 | `docs/kiro-log.md`, one per job |
+| Kiro log entries | 118 | `docs/kiro-log.md`, one per job |
 
 ## What is new and what is not
 
