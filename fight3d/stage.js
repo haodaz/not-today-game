@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { Grid, ball, box, cap, cyl, thing, dice, mix } from "./kit.js";
 import { FIGURES } from "./models.js";
 
-export const STAGE = { W: 420, FRONT: 60, BACK: -330, VIEW_H: 176 }; // cubes: the strip's width, its front edge, how far back it is built, how much of it the frame is tall
+export const STAGE = { W: 420, FRONT: 60, BACK: -330, VIEW_H: 214 }; // cubes: the strip's width, its front edge, how far back it is built, how much of it the frame is tall
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Smooth noise in two measures, 0…1, the same every time. */
@@ -75,36 +75,39 @@ function lamp() {
 export function createStage(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
   const scene = new THREE.Scene(), DARK = 0x060813;
-  scene.background = new THREE.Color(DARK); scene.fog = new THREE.Fog(DARK, 380, 760);
+  scene.background = new THREE.Color(DARK); scene.fog = new THREE.Fog(DARK, 470, 980);
   const camera = new THREE.OrthographicCamera(-200, 200, 112, -112, 1, 1600);
-  const look = { yaw: 0, pitch: 0.36, at: new THREE.Vector3(0, 40, -10), dist: 420 };
+  const look = { yaw: 0, pitch: 0.34, at: new THREE.Vector3(6, 58, -14), dist: 520 };
 
   scene.add(ground());
   // rank behind rank: the nearer ones frame the stage's sides and leave its middle clear for the fight
-  for (const [x0, x1, z, rise, r, s] of [[-212, -128, -12, 74, 9, 1], [150, 215, -30, 60, 8, 2], [-170, -40, -78, 98, 11, 3], [40, 190, -96, 84, 10, 4], [-120, 60, -150, 120, 13, 5], [-215, -150, -168, 70, 9, 6], [90, 214, -196, 132, 14, 7], [-60, 150, -250, 150, 16, 8], [-210, -40, -292, 160, 17, 9]]) scene.add(arch(x0, x1, z, rise, r, s));
+  for (const [x0, x1, z, rise, r, s] of [[-214, -168, -104, 74, 9, 1], [150, 215, -30, 60, 8, 2], [-170, -40, -78, 98, 11, 3], [40, 190, -96, 84, 10, 4], [-120, 60, -150, 120, 13, 5], [-215, -150, -168, 70, 9, 6], [90, 214, -196, 132, 14, 7], [-60, 150, -250, 150, 16, 8], [-210, -40, -292, 160, 17, 9]]) scene.add(arch(x0, x1, z, rise, r, s));
   for (const [x, y, z, r, drop] of [[-128, 118, -64, 11, 60], [-52, 96, -132, 15, 90], [-176, 150, -150, 8, 50], [64, 132, -180, 12, 70], [-6, 160, -238, 18, 80], [138, 106, -120, 9, 60], [176, 170, -230, 13, 60], [-100, 176, -270, 10, 40], [30, 82, -292, 7, 90]]) { const e = eye(r, drop); e.position.set(x, y, z); scene.add(e); }
   { // far off: trunks too large to see the top of
     const g = new Grid(STAGE.W, 240, 40, [-STAGE.W / 2, -8, STAGE.BACK - 6]), n = noise2(77);
     for (const [x, r] of [[-170, 30], [-70, 22], [20, 34], [120, 26], [190, 20]]) g.add(cap([x, -8, STAGE.BACK + 14], [x + (n(x, 1) - 0.5) * 60, 240, STAGE.BACK + 14], r, r * 0.8), { col: (px, py) => mix(0x0d0c13, 0x1a1822, n(px / 12, py / 30)) });
     scene.add(thing(g, { cast: false }));
   }
-  const lit = lamp(); lit.position.set(26, 112, 14); scene.add(lit); // over the middle and a little toward the eye, so it lights faces and not backs
+  const lit = lamp(); lit.position.set(-44, 136, 20); scene.add(lit); // over the middle and a little toward the eye, so it lights faces and not backs
   // the lamp's light: one cone down and outward from it (one shadow to work out, not six), and a small glow round the
   // lamp itself that casts none
-  const key = new THREE.SpotLight(0xffc27a, 92000, 640, 1.2, 0.7, 1.6); key.position.set(26, 104, 14); key.target.position.set(0, 0, -24); key.castShadow = true;
+  const key = new THREE.SpotLight(0xffc98a, 52000, 760, 1.25, 0.75, 1.5); key.position.set(-44, 128, 20); key.target.position.set(-50, 0, -22); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.camera.near = 8; key.shadow.camera.far = 640; key.shadow.bias = -0.0015; key.shadow.normalBias = 0.7;
   scene.add(key, key.target);
-  const glow = new THREE.PointLight(0xffb060, 9000, 220, 1.8); glow.position.set(26, 108, 18); scene.add(glow);
-  scene.add(new THREE.HemisphereLight(0x46507a, 0x1c0e16, 1.25));
-  const rim = new THREE.DirectionalLight(0xff3a26, 0.7); rim.position.set(300, 60, 40); scene.add(rim); // from his side
-  const front = new THREE.DirectionalLight(0xaab4dc, 0.95); front.position.set(-80, 140, 300); scene.add(front); // so a face toward the eye is never black
+  const glow = new THREE.PointLight(0xffb060, 9000, 220, 1.8); glow.position.set(-44, 132, 24); scene.add(glow);
+  scene.add(new THREE.HemisphereLight(0x5a6694, 0x2a141c, 1.7)); // (author 2026-11-28: 「舞台有点暗」) the dark here is a dim blue, not black
+  const rim = new THREE.DirectionalLight(0xff3a26, 0.9); rim.position.set(300, 60, 40); scene.add(rim); // from his side
+  const front = new THREE.DirectionalLight(0xb4bce0, 1.1); front.position.set(-80, 140, 300); scene.add(front); // so a face toward the eye is never black
 
-  // the figures that are built so far, standing where the party will: left of the middle, turned toward his side
+  // The party, left of the middle, in three ranks, each turned toward his side; him on the right, facing them.
+  // (author 2026-11-28: 「我现在看不到真实的人物、克总都在的效果」)
   const figures = [];
-  const place = (name, x, z, yaw) => { const f = FIGURES[name](); f.position.set(x, 4, z); f.rotation.y = yaw; scene.add(f); figures.push(f); return f; };
-  place("camera", -92, -6, 0.5); place("chick", -34, 12, 0.42);
+  const place = (name, x, z, yaw, arg) => { const f = FIGURES[name](arg); f.position.set(x, 4, z); f.rotation.y = yaw; scene.add(f); figures.push(f); return f; };
+  for (const [name, x, z] of [["phone", -168, -58], ["iccard", -138, -64], ["dictionary", -102, -58], ["calculator", -66, -64], ["tape", -150, -22], ["camera", -110, -18], ["pager", -68, -24], ["chick", -40, 14], ["player", -6, 18]]) place(name, x, z, 0.62, "she");
+  const him = FIGURES.kuro(); him.position.set(128, 2, -30); scene.add(him);
+  const breath = new THREE.PointLight(0xff3018, 60000, 420, 1.6); breath.position.set(70, 58, -26); scene.add(breath); // the red out of his mouth, on whoever stands before it
 
   function resize() {
     const w = canvas.clientWidth || 1600, h = canvas.clientHeight || 900, half = STAGE.VIEW_H / 2;
@@ -114,7 +117,8 @@ export function createStage(canvas) {
   function frame(ms) {
     const t = ms / 1000;
     for (const f of figures) f.userData.pose(t + f.position.x * 0.07, "idle");
-    lit.rotation.z = 0.02 * Math.sin(t * 0.7); key.intensity = 92000 * (0.96 + 0.04 * Math.sin(t * 9.1) * Math.sin(t * 2.3)); // the lamp hangs, and its flame is a flame
+    him.userData.pose(t); breath.intensity = 60000 * (0.8 + 0.2 * Math.sin(t * 0.8));
+    lit.rotation.z = 0.02 * Math.sin(t * 0.7); key.intensity = 52000 * (0.96 + 0.04 * Math.sin(t * 9.1) * Math.sin(t * 2.3)); // the lamp hangs, and its flame is a flame
     camera.position.set(look.at.x + look.dist * Math.sin(look.yaw) * Math.cos(look.pitch), look.at.y + look.dist * Math.sin(look.pitch), look.at.z + look.dist * Math.cos(look.yaw) * Math.cos(look.pitch));
     camera.lookAt(look.at);
     renderer.render(scene, camera);
