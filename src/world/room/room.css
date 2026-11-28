@@ -1538,16 +1538,14 @@ body:has(.game-menu) :is(.dlg-layer,.room .hud-left,.room .hud-tiles,.hud-host .
 /* ——— the fight's party: not a row, and fine (author 2026-11-28: 「有一个中间态，人物不是站在同一列排排站的，做到不拖动，但是素材
    细腻，可以吗」) ———
    The figures are the party3 set: each file is the figure at its own pixel size (about 65–90 pixels tall for an old thing,
-   96 for the player). Here each is shown twice that, exactly, unsmoothed: one of its pixels is two of the stage's, for
-   everyone. They stand in three ranks on the ground, by their feet (left = the middle of the feet, bottom = the foot
+   about 120 for the player, who is drawn finer). Here each is shown twice that, exactly, unsmoothed: one of its pixels is
+   two of the stage's, for everyone. They stand in three ranks on the ground, by their feet (left = the middle of the feet, bottom = the foot
    line); further up the frame is further away, and a little dimmer. No canvas, no 3D: the page's own lunges, rings,
    numbers and hits work as before. */
 .bs-party,.boss-page.many .bs-party{left:0;bottom:0;width:1600px;height:900px;display:block;gap:0}
 .bs-party::before{display:none}
 .bs-member{position:absolute;transform:translateX(-50%)}
 .bs-member .bs-sprite,.bs-member.player .bs-sprite,.bs-member.object .bs-sprite,.bs-member.qkuro .bs-sprite,.boss-page.many .bs-member.object .bs-sprite,.boss-page.many .bs-member.player .bs-sprite{height:auto;zoom:2;image-rendering:pixelated}
-/* the player is the one person among small things, and stands nearest: three to one */
-.bs-member.player .bs-sprite,.boss-page.many .bs-member.player .bs-sprite{zoom:3}
 .bs-member[data-id="phone"]{left:150px;bottom:268px;z-index:1}
 .bs-member[data-id="iccard"]{left:316px;bottom:256px;z-index:1}
 .bs-member[data-id="dictionary"]{left:500px;bottom:270px;z-index:1}
