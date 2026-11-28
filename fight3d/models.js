@@ -53,26 +53,29 @@ export function camera() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The chick: the egg it lives in. A yellow egg, a grey screen set into its front, three buttons under the screen (red,
-// blue, grey), and above the screen its own eyes, with the brows pulled down.
+// The chick (author 2026-11-28, on the first build, which was the egg-shaped toy with arms: 「鸡的形象好像不是一个壳子呀」).
+// It is the chick itself, come out to fight: a round yellow body that is mostly head, an orange beak, the red band
+// tied round its brow with the ends flying behind, red gloves on its wings, orange feet.
 export function chick() {
-  const EGG = 0xf6c51c, DEEP = 0xdba413, LINE = 0x2c1d08;
-  const g = new Grid(34, 44, 28, [-17, 3, -13]);
-  g.add(ball([0, 24, 0], [15, 20, 11]), { col: (x, y, z) => (y < 12 || z < -6 ? DEEP : EGG) }); // the shell, deeper underneath and behind
-  g.add(ball([-6, 38, 4], [4, 3, 3]), { col: 0xfbe07a, paint: true }); // the light on its crown
-  g.add(box([1, 19, 9.6], [8, 7, 2], 1.2), { col: 0x565a58 }); // the screen's frame, standing a little out of the shell
-  g.add(box([1, 19, 11.4], [6.2, 5.2, 0.8]), { col: 0x97a394, paint: true }); // the glass
-  g.add(box([1, 22.6, 11.4], [6.2, 1.2, 0.8]), { col: 0xb4bfb0, paint: true }); // the light across its top
-  for (const [x, c] of [[-4, 0xd23a2e], [1, 0x3856c8], [6, 0x8c909a]]) g.add(cyl([x, 8.6, 7.6 + (x === 1 ? 0.5 : 0)], 1.7, 1.2), { col: c });
-  for (const s of [-1, 1]) { // an eye: its white, its pupil looking in, the brow over it
-    g.add(ball([s * 6.2, 31, 9.2], [3.2, 3, 1.6]), { col: 0xf6f3ea });
-    g.add(ball([s * 5.2, 30.6, 10.4], 1.5), { col: 0x14100c });
-    g.add(cap([s * 10.2, 35.4, 8.4], [s * 3, 33.2, 10], 1.15), { col: LINE });
+  const DOWN = 0xf7cf2a, DEEP = 0xe0ae16, PALE = 0xfbe58a, RED = 0xd0302a, BEAK = 0xf08a1c, LINE = 0x2c1d08;
+  const g = new Grid(40, 40, 34, [-20, 2, -18]);
+  g.add(ball([0, 18, 0], [12.5, 15, 11.5]), { col: (x, y, z) => (y < 9 || z < -7 ? DEEP : DOWN) }); // its body, deeper underneath and behind
+  g.add(ball([0, 12.5, 7.5], [7.5, 6.5, 5]), { col: PALE, paint: true }); // its pale front
+  for (const [x, h] of [[-2.2, 4], [0.4, 5.5], [2.8, 3.6]]) g.add(cap([x, 31.5, -1], [x * 1.5, 31.5 + h, -2.5], 1.1, 0.6), { col: DOWN }); // the tuft on its crown
+  g.add(ball([0, 11, -11.5], 3.2), { col: DEEP }); // its stub of a tail
+  g.add(box([0, 26.6, 0], [14, 1.9, 13]), { col: RED, paint: true }); // the band round its brow
+  g.add(ball([-9.5, 26.8, -8.5], 2.2), { col: RED }); // its knot, and the two ends flying
+  g.add(cap([-10, 27, -9], [-17, 23.5, -13], 1.5, 1), { col: RED }); g.add(cap([-10, 27.5, -9.5], [-16, 29.5, -15], 1.4, 0.9), { col: RED });
+  for (const s of [-1, 1]) { // an eye: its white, its pupil looking in, the brow drawn down over it
+    g.add(ball([s * 5.2, 21.2, 10], [3, 3.2, 1.7]), { col: 0xf6f3ea });
+    g.add(ball([s * 4.3, 20.8, 11.2], 1.5), { col: 0x14100c });
+    g.add(cap([s * 9, 24.6, 9.2], [s * 2.6, 23.2, 11], 1.05), { col: LINE });
   }
-  g.add(cap([-2.5, 26.2, 10.6], [2.5, 26.2, 10.6], 0.6), { col: LINE, paint: true }); // its mouth, set
-  const arm = (s) => limb([s * 14, 22, 2], [s * 14 - 11, 14, -4], [s * 14 + 11, 36, 12], (a) => { a.add(cap([s * 14, 22, 2], [s * 19.5, 26, 5], 2.3), { col: EGG }); a.add(ball([s * 20, 29.5, 6], 3.7), { col: EGG }); a.add(box([s * 20, 29.5, 9.6], [2.2, 0.5, 0.5]), { col: DEEP, paint: true }); });
-  const leg = (s) => limb([s * 5, 6, 0], [s * 5 - 7, 0, -5], [s * 5 + 7, 8, 8], (l) => { l.add(cap([s * 5, 6, 0], [s * 7, 2.5, 0.5], 2.2), { col: DEEP }); l.add(box([s * 7.5, 1.3, 2], [3.2, 1.3, 3.6], 1), { col: DEEP }); });
-  return figure(thing(g), { armL: arm(-1), armR: arm(1), legL: leg(-1), legR: leg(1) }, 46);
+  g.add(ball([0, 16.6, 12.2], [2.8, 1.9, 2.9]), { col: BEAK }); g.add(ball([0, 15.4, 11.8], [2, 1.1, 2.1]), { col: 0xd9741a }); // its beak, shut
+  // a wing with a glove on it: the glove is most of what shows
+  const arm = (s) => limb([s * 11.5, 17, 2], [s * 11.5 - 12, 9, -5], [s * 11.5 + 12, 31, 15], (a) => { a.add(cap([s * 11.5, 17, 2], [s * 16.5, 19.5, 6], 2.4, 2), { col: DOWN }); a.add(cyl([s * 17.4, 20.6, 6.9], 3, 1.1, "x"), { col: 0xf3f0e8 }); a.add(ball([s * 19, 22.5, 8.2], [4.3, 4.6, 4.4]), { col: RED }); a.add(ball([s * 17.6, 24.8, 11], 1.9), { col: RED }); a.add(ball([s * 20.2, 24.6, 10.6], 1.2), { col: 0xf08a7e, paint: true }); });
+  const leg = (s) => limb([s * 4.5, 5, 0], [s * 4.5 - 6, 0, -4], [s * 4.5 + 6, 7, 9], (l) => { l.add(cap([s * 4.5, 5, 0], [s * 5.2, 1.6, 0.6], 1.5), { col: BEAK }); l.add(box([s * 5.4, 0.9, 2.6], [1.1, 0.9, 3.4]), { col: BEAK }); for (const dx of [-2.2, 2.2]) l.add(cap([s * 5.4, 0.9, 1.6], [s * 5.4 + dx, 0.9, 5.4], 0.9), { col: BEAK }); });
+  return figure(thing(g), { armL: arm(-1), armR: arm(1), legL: leg(-1), legR: leg(1) }, 38);
 }
 
 export const FIGURES = { camera, chick };
