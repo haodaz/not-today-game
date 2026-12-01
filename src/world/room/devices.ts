@@ -15,7 +15,7 @@ import { CHICK_H, CHICK_ICONS, CHICK_W, chickFrames, ICON_SIZE, type ChickFrames
 import { CHICK_SCREEN_H, type ChickState } from "@world/objects/chick";
 import { PAGER_H, PAGER_W, PAGER_DIGITS_X, PAGER_CELLS } from "@world/objects/pager";
 import { CALC_CELLS, CALC_H, CALC_W } from "@world/objects/calculator";
-import { DICT_COLS, DICT_ROWS } from "@world/objects/dictionary";
+import { DICT_COLS, DICT_ROWS, type DictionaryState } from "@world/objects/dictionary";
 import { worksHere } from "@world/objects/works";
 import { VOLUME_MAX, type TapeState } from "@world/objects/tape";
 import { CELL_W, CELL_H } from "@world/room/held";
@@ -175,7 +175,12 @@ function dictionary(ctx: DeviceCtx): SafeHtml {
   const space = key("dictionary", "space", down === "space", live, "", "space");
   // dictionary-guide (author 2026-11-10): the first use's example card — 翻译 turns the line, 知道了 closes it.
   const guide = ctx.session.dictGuide === "due" ? html`<div class="dict-guide" role="dialog" aria-label="${t("dict.guide.title")}"><b>${tr("dict.guide.title")}</b><p>${tr("dict.guide.body")}</p><div class="ex" data-step="${ctx.session.dictGuideStep}">${tr(`dict.guide.ex${ctx.session.dictGuideStep}`)}</div><div class="row"><button type="button" class="go" data-action="dict-guide-next">${tr("obj.key.dictionary.lookup")}</button><button type="button" data-action="dict-guide-ok">${tr("onboard.ok")}</button></div></div>` : null;
-  return html`${guide}<div class="${cls("dev-shell", "dict", ctx.state.upgraded.dictionary && "upgraded")}" data-device="dictionary"><div class="lid">${glass(ctx, DICT_COLS * CELL_W, DICT_ROWS * CELL_H + 1)}<div class="brand"><span>${brand ?? "★"}</span><span>E-C · 2×16</span></div></div><div class="hinge"></div><div class="base"><div class="fn">${fn("power", "⏻", "power")}${fn("up", "▲", "")}${fn("down", "▼", "")}${fn("lookup", "查询", "go")}</div>${rows}<div class="row">${space}</div></div></div>`;
+  // The readout (author 2026-12-01, 「文曲星的字看不清楚」「你干脆用普通的ui显示，先把游戏信号传递出来」): the dot
+  // matrix stays, and what it shows is also written under the device in plain type, so no line is lost to the dots.
+  const ds = ctx.p as DictionaryState | null;
+  const shown = live && ds && ds.open && ds.on && !ds.game && !ctx.state.upgraded.dictionary ? (ds.answer ?? [ds.input.slice(0, DICT_COLS), ds.input.slice(DICT_COLS)]).filter((r) => r.trim() !== "") : [];
+  const readout = shown.length ? html`<div class="dict-read" aria-live="polite">${shown.map((r) => html`<span>${r}</span>`)}</div>` : null;
+  return html`${guide}<div class="${cls("dev-shell", "dict", ctx.state.upgraded.dictionary && "upgraded")}" data-device="dictionary"><div class="lid">${glass(ctx, DICT_COLS * CELL_W, DICT_ROWS * CELL_H + 1)}<div class="brand"><span>${brand ?? "★"}</span><span>E-C · 2×16</span></div></div><div class="hinge"></div><div class="base"><div class="fn">${fn("power", "⏻", "power")}${fn("up", "▲", "")}${fn("down", "▼", "")}${fn("lookup", "查询", "go")}</div>${rows}<div class="row">${space}</div></div>${readout}</div>`;
 }
 
 function calculator(ctx: DeviceCtx): SafeHtml {
