@@ -26,6 +26,9 @@ import type { State } from "@state/types.gen";
 import { deliveryUnitMs } from "@world/loop/waiting";
 import { previewParam, startPreview } from "@world/loop/preview";
 import { splatForGame } from "@world/room/splat";
+import { doorMeal } from "@world/room/hud";
+import { DOOR_STATES, type DoorState } from "@world/delivery/door";
+import { ENDING_KINDS, type EndingKind } from "./ui/title/table";
 import { fxForGame } from "@world/room/fx/layer";
 import { createHandLayer } from "@world/objects/layer";
 import { createRoom3dLayer } from "@world/room/outside";
@@ -272,6 +275,24 @@ function startGame(store: Store, saved: boolean, prologue = false): void {
       game.rerender();
     }
   }
+  // room-3d-gaps R1 (dev): `&door=chainOpen|holding|onDesk|...` forces the day's door beat so the
+  // delivery (the chain, the hand, the bag) is on the frame door view without playing it.
+  const doorAt = params.get("door");
+  if (import.meta.env.DEV && doorAt && (DOOR_STATES as readonly string[]).includes(doorAt)) {
+    const st = game.session, state = store.getState();
+    const meal = doorMeal(state, store.getEvents(), st) ?? (st.clock.time < "17:00" ? "lunch" : "dinner");
+    st.door = { day: state.day, meal, state: doorAt as DoorState };
+    game.rerender();
+  }
+  // room-3d-gaps R6 (dev): `&figures=good+bad` puts those endings' figurines on the bed (the profile is empty on a jump).
+  const figuresParam = params.get("figures");
+  if (import.meta.env.DEV && figuresParam) {
+    const kinds = figuresParam.split(/[+ ]/).filter((k) => (ENDING_KINDS as readonly string[]).includes(k)) as EndingKind[];
+    const endings = { ...game.session.collection.endings };
+    for (const k of kinds) endings[k] = Math.max(1, endings[k]);
+    game.session.collection = { ...game.session.collection, endings };
+    game.rerender();
+  }
 }
 
 /** Dev only: the `&seed=` patch (see createStore's `patch`). Unknown keys are ignored; nothing is validated beyond numbers. */
@@ -312,6 +333,10 @@ if (jump !== null) {
       console.warn(`?upgraded: ${id} skipped (${(e as Error).message})`); // not offered yet on this day
     }
   }
+  // room-3d-gaps R3 (dev): `&meal=there` takes today's meal in (a pickup), so the window table shows it.
+  if (import.meta.env.DEV && params.get("meal") === "there") store.appendEvent({ kind: "pickup", meal: (params.get("t") ?? "09:00") < "17:00" ? "lunch" : "dinner" } as never);
+  // room-3d-gaps R1 (dev): `&bleed=1` marks today bleeding, so `&door=holding` shows the bleeding hand.
+  if (import.meta.env.DEV && params.get("bleed") === "1") store.appendEvent({ kind: "chat", taboo: "blood" } as never);
   // Dev only (2026-11-18): `&prologue=1` plays the opening dream first, to look at its scenes.
   startGame(store, false, import.meta.env.DEV && params.get("prologue") === "1");
   // Dev only (2026-11-09): a debug run signs in too, so Kuro answers online (kuroOnline needs a

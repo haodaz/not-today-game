@@ -60,11 +60,12 @@ describe("R1 · room3dOn", () => {
   it("true on days 10–17 for the four facings in the day beats", () => {
     for (let day = 10; day <= 17; day++) for (const view of FACINGS) for (const beat of BEATS) expect(on(day, view, {}, beat), `day ${day} ${view} ${beat}`).toBe(true);
   });
-  it("false on days 1–9 and 18, at night, on lying / table / desk, with deskPhoto or no WebGL, in a scene, during a cut, before the frame exists", () => {
+  it("false on days 1–9 and 18, at night, on table / desk, with deskPhoto or no WebGL, in a scene, during a cut, before the frame exists", () => {
     for (let day = 1; day <= 9; day++) expect(on(day, "room"), `day ${day}`).toBe(false);
     expect(on(18, "room")).toBe(false);
     expect(on(12, "room", {}, "night")).toBe(false);
-    for (const view of ["lying", "table", "desk", "desktop"] as const) expect(on(12, view), view).toBe(false);
+    // room-3d-gaps R5: `lying` is now a frame view on days 10–17 (see room3d-gaps.test.ts); `table` / `desk` stay photos
+    for (const view of ["table", "desk", "desktop"] as const) expect(on(12, view), view).toBe(false);
     expect(on(12, "room", { deskPhoto: true })).toBe(false); // ?desk=photo, or the 8 s net failed
     expect(on(12, "room", { noWebGL: true })).toBe(false);
     expect(on(12, "room", { dialogue: push(EMPTY_DIALOGUE, { key: "d", lines: [{ k: "inner", t: "x", backdrop: "/dream/x.jpg" } as never], ending: { kind: "none" } }) })).toBe(false);

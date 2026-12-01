@@ -6,6 +6,8 @@
 import * as THREE from "three";
 import carton from "./things/carton.js";
 import bin from "./things/bin.js";
+import delivery from "./things/delivery.js";
+import figures from "./things/figures.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
@@ -527,6 +529,10 @@ function label(w, d, texture, x, y, z, o = {}) {
 const SLOTS = {
   carton: { x: 0.46, y: 0, z: Z0 + 0.95, ry: 0.08 }, // between the desk and the bed
   bin: { x: X0 + 0.75, y: 0, z: Z0 + 0.25 }, // the corner by the window wall
+  // room-3d-gaps R1: the delivery, at the inner face of the door (local -z reaches into the room)
+  delivery: { x: (-1.3 + -0.4) / 2, y: 0, z: Z1 },
+  // room-3d-gaps R6: the kept figures, standing on the bed near the pillow end
+  figures: { x: X1 - 0.5, y: 0.52, z: Z0 + 0.72, ry: -0.3 },
 };
 const KIT = { THREE, M, mat, box, cyl, ball, torus, tube, lathe, keys, label, face, place,
   add: (...o) => cur.add(...o),
@@ -541,6 +547,12 @@ function mount(thing) {
   MOUNTED.push({ thing, g, hooks });
   return g;
 }
+/** A mounted thing's hooks, by its id (room-3d-gaps: the delivery and the figures react to game fields, not the day). */
+function hooksOf(id) { return MOUNTED.find((m) => m.thing.id === id)?.hooks ?? null; }
+/** room-3d-gaps: every pickable group a thing exposes (its `picks`), for pickAt and locate. */
+const THING_PICKS = [];
+/** room-3d-gaps R1: the delivery the game last told the room (chain ajar, the hand, the bag on the floor). */
+const DELIVERY = { chain: false, hand: "none", bag: false };
 
 // ================= shell =================
 const T = 0.2, WT = 2.4;
@@ -1564,9 +1576,11 @@ function applyDay() {
   const day = state.day;
   for (const id in OBJ) OBJ[id].visible = (state.objects ? state.objects.includes(id) : day >= FOUND[id]) || state.inspect === id; // embedded, the game's own list of what has been found wins over the day table
   const pick = state.meal === "auto" ? MENU(day)[state.time < 17 ? "lunch" : "dinner"] : [state.meal];
+  // room-3d-gaps R3: when the game says the meal's state, the table shows today's meal only when it is there
+  const ms = state.mealState ?? null, hideMeal = ms === "none", eaten = ms ? ms === "eaten" : state.eaten;
   for (const id in MEALS) MEALS[id].visible = false;
-  pick.forEach((id, i) => {
-    const g = MEALS[state.eaten && DONE[id] ? DONE[id] : id];
+  (hideMeal ? [] : pick).forEach((id, i) => {
+    const g = MEALS[eaten && DONE[id] ? DONE[id] : id];
     if (!g) return;
     g.visible = true;
     g.position.z = MTZ + (pick.length > 1 ? (i ? 0.13 : -0.1) : 0);
@@ -1591,6 +1605,9 @@ function dayLook(day) {
 
 // ================= small things a room collects =================
 mount(bin); // room3d/things/bin.js
+mount(delivery); // room3d/things/delivery.js (room-3d-gaps R1)
+mount(figures); // room3d/things/figures.js (room-3d-gaps R6)
+for (const id of ["delivery", "figures"]) for (const p of hooksOf(id)?.picks ?? []) THING_PICKS.push(p);
 // the jacket on its hook, left of the door as you face it
 const jacketMap = fabricTexture("#6f7068", 61);
 jacketMap.repeat.set(2, 3);
@@ -2743,6 +2760,9 @@ function apply() {
 }
 // Places to walk up to. Each belongs to one wall; the desk and the meal table are looked down at, the two
 // windows are looked out of (author 2026-11-16: both windows can be approached, so the block opposite can carry anomalies).
+// room-3d-gaps R5: the ceiling from the pillow (face "up"), for the lying view on days 10-17. The
+// collapse on the ceiling follows dayLook like the walls (the flesh shader is global).
+FACES.up = { name: "顶", yaw: -Math.PI / 2, eye: new THREE.Vector3(BED.x, 0.62, BED.z0 + 0.42), pitch: 1.38, fov: 62, photo: "/room/shots/ceiling_day.jpg" };
 const SPOTS = {
   desk: { face: 0, eye: DESK_EYE, pitch: -1.02, fov: 52, name: "桌面", go: "走到桌前" },
   meal: { face: 3, eye: MEAL_EYE, pitch: -0.74, fov: 30, name: "饭桌", go: "走到饭桌前" },
@@ -3524,9 +3544,15 @@ const PLACES = {
   door: B3(DOOR.x0, 0, Z1 - 0.12, DOOR.x1, DOOR.h, Z1 + 0.1),
   coat: B3(0.42 - 0.3, 0.9, Z1 - 0.25, 0.42 + 0.3, 1.95, Z1),
   bag: B3(X0 + 0.04, 0, Z1 - 0.4, X0 + 0.44, 0.45, Z1),
+  // room-3d-gaps R2: the latch / slide bolt / chain plate on the door's west side (runs room-look lock)
+  lock: B3(-1.3, 1.2, Z1 - 0.1, -1.04, 1.55, Z1 + 0.03),
+  // room-3d-gaps R4: the desk chair (runs view desk, as PROXIES.chair does)
+  chair: B3(DESK.x - 0.56, 0, DESK.z + 0.42, DESK.x - 0.02, 0.9, DESK.z + 1.0),
 };
 const _hp = new THREE.Vector3();
 function pickAt() {
+  // room-3d-gaps: things that react to game fields (the delivery's hand/bag, the figurines) win first
+  for (const p of THING_PICKS) if (p.group.visible && (!p.group.parent || p.group.parent.visible) && ray.intersectObject(p.group, true).length) return p.id;
   for (const id in OBJ) if (OBJ[id].visible && ray.intersectObject(OBJ[id], true).length) return id;
   if (WALKMAN.g.visible && ray.intersectObject(WALKMAN.g, true).length) return "walkman";
   if (ray.intersectObject(DESKPHONE, true).length) return "deskphone";
@@ -3536,6 +3562,7 @@ function pickAt() {
   if (ray.intersectObject(COFFEE.inner, true).length) return "mug";
   if (ray.intersectObjects([SHADE, bulb], true).length) return "lamp";
   if (ray.intersectObject(SWITCH, true).length) return "switch";
+  if (ray.ray.intersectBox(PLACES.lock, _hp)) return "lock"; // room-3d-gaps R2: the lock beats the door box behind it
   let best = null, bd = Infinity;
   for (const id in PLACES) { if (id === "desk" && state.desk) continue; const h = ray.ray.intersectBox(PLACES[id], _hp); if (h) { const d = h.distanceTo(ray.ray.origin) + (id === "desk" ? 0.5 : 0); if (d < bd) { bd = d; best = id; } } }
   return best;
@@ -3737,7 +3764,7 @@ renderer.setAnimationLoop(loop);
 // window slit tower box bed shelf door coat bag · null. Embedded, a click changes nothing by itself except a sip.
 function setFace(n) {
   if (state.desk) { state.desk = false; }
-  state.turn = null; state.face = ((n % 4) + 4) % 4;
+  state.turn = null; state.face = n === "up" ? "up" : ((n % 4) + 4) % 4; // room-3d-gaps R5: "up" is the ceiling
   const f = FACES[state.face];
   state.yaw = f.yaw; eyeNow.copy(f.eye); pitchNow = f.pitch; yawOffNow = f.yawOff ?? 0;
   showFace();
@@ -3753,7 +3780,7 @@ function command(m) {
   if (m.day != null && Number(m.day) !== COFFEE.day) { if (COFFEE.day !== null) { COFFEE.level = 1; COFFEE.hot = 1; } COFFEE.day = Number(m.day); } // a new day, a new cup
   if (m.day != null) { ui("day", m.day); if (m.snap !== false) { Object.assign(state, dayLook(state.day)); goal = null; apply(); } }
   if (m.time != null) { ui("time", m.time); state.time = Number(m.time); apply(); }
-  if (m.face != null) setFace(Number(m.face));
+  if (m.face != null) setFace(m.face === "up" ? "up" : Number(m.face)); // room-3d-gaps R5: "up" is the ceiling
   if ("spot" in m) setSpot(m.spot);
   if (m.lamp != null) { state.lamp = !!m.lamp; apply(); }
   if (m.ceil != null) { state.ceil = !!m.ceil; apply(); }
@@ -3778,6 +3805,14 @@ function command(m) {
   if (m.hurt) bossEvent("hurt");
   if (m.layout !== undefined) layout(m.layout);
   if (m.prints != null) PRINTS.visible = !!m.prints;
+  if (m.mealState != null) { state.mealState = String(m.mealState); applyDay(); } // room-3d-gaps R3: the game says if today's meal is on the table
+  if (m.figures !== undefined) hooksOf("figures")?.setFigures(Array.isArray(m.figures) ? m.figures.map(String) : []); // room-3d-gaps R6
+  if (m.doorChain != null || m.doorHand != null || m.doorBag != null) { // room-3d-gaps R1: the delivery at the door
+    if (m.doorChain != null) DELIVERY.chain = !!m.doorChain;
+    if (m.doorHand != null) DELIVERY.hand = String(m.doorHand);
+    if (m.doorBag != null) DELIVERY.bag = !!m.doorBag;
+    hooksOf("delivery")?.setDelivery(DELIVERY.chain, DELIVERY.hand, DELIVERY.bag);
+  }
   if (m.glow !== undefined) GLOW.id = m.glow ? String(m.glow) : null; // day1-playtest-1117 R6: { glow: id } / { glow: null }
   if (m.walkman != null) { WALKMAN.g.visible = !!m.walkman; WALKMAN.playing = m.walkman === "playing"; } // true / "stopped" = there, still; "playing" = there, reels turning; false = not there
   if (m.chick != null && m.chick !== CHICK_FACE.name) CHICK_FACE.paint(String(m.chick));

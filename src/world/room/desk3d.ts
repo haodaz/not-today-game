@@ -7,6 +7,7 @@ import type { State } from "@state/types.gen";
 import { cycleOf, ringOf, weatherOf } from "@state/stages";
 import { sceneOf } from "@world/loop/dialogue";
 import type { Session } from "@world/desktop/model";
+import { ENDING_KINDS, type EndingKind } from "../../ui/title/table";
 import type { Rect } from "./shots";
 import { somethingOpen } from "./stare";
 
@@ -32,7 +33,8 @@ export interface RoomCommand {
   readonly target: typeof ROOM_TARGET;
   readonly day: number;
   readonly time: number;
-  readonly face: 0 | 1 | 2 | 3;
+  /** room-3d-room: 房间 0 / 床 1 / 门 2 / 窗 3 (room.js FACES). room-3d-gaps R5: `"up"` is the ceiling from the pillow (lying). */
+  readonly face: 0 | 1 | 2 | 3 | "up";
   readonly spot: "desk" | "meal" | "win" | "slit" | null;
   readonly lamp: boolean;
   readonly ceil: boolean;
@@ -89,8 +91,11 @@ export function settleRoomFrame(session: Session, day: number): void {
 
 // ——— room-3d-room: 房间 / 窗 / 门 / 床 on the frame days ———
 
-/** room-3d-room R2: the four facings the frame stands for, and the room's own wall for each (room.js FACES: 桌墙 0, 床墙 1, 门墙 2, 窗墙 3). */
-export const FRAME_FACES = { room: 0, bed: 1, door: 2, window: 3 } as const;
+/**
+ * room-3d-room R2: the four facings the frame stands for, and the room's own wall for each (room.js
+ * FACES: 桌墙 0, 床墙 1, 门墙 2, 窗墙 3). room-3d-gaps R5: `lying` is the ceiling from the pillow (`"up"`).
+ */
+export const FRAME_FACES = { room: 0, bed: 1, door: 2, window: 3, lying: "up" } as const;
 export type FrameView = keyof typeof FRAME_FACES;
 const isFrameView = (view: string): view is FrameView => Object.hasOwn(FRAME_FACES, view);
 
@@ -132,7 +137,7 @@ export const faceCommand = (state: Pick<State, "day">, session: CommandSession &
   command(state, session, isFrameView(session.view) ? FRAME_FACES[session.view] : 0, null);
 
 /** R3: what the game asks the room to locate on a facing: every id it maps there, and the found objects and the mug. */
-export const FACE_LOCATE_IDS: readonly string[] = ["screen-left", "screen-right", "keyboard", "desk", "tower", "lamp", "switch", "window", "door", "coat", "bag", "bed", "box", "shelf", "meal", ...DESK_OBJECTS, "mug"];
+export const FACE_LOCATE_IDS: readonly string[] = ["screen-left", "screen-right", "keyboard", "desk", "tower", "lamp", "switch", "window", "door", "lock", "coat", "bag", "chair", "bed", "box", "shelf", "meal", ...DESK_OBJECTS, "mug"];
 export const faceLocateCommand = (): object => ({ target: ROOM_TARGET, locate: [...FACE_LOCATE_IDS] });
 
 /** What `roomPick` reads besides the id: the view, the day, the found objects, and the door's next step if a delivery waits there. */
@@ -180,7 +185,15 @@ export function roomPick(id: unknown, c: FacePickCtx): { readonly action: string
       return c.day >= 2 ? { action: "book-open", data: {} } : null;
     case "meal":
       return c.view === "window" ? { action: "meal-table", data: {} } : null;
+    // room-3d-gaps R2: the latch / chain plate runs the same `room-look lock` as the photo.
+    case "lock":
+      return { action: "room-look", data: { look: "lock" } };
+    // room-3d-gaps R4: the desk chair goes to 桌子, as PROXIES.chair does.
+    case "chair":
+      return { action: "view", data: { view: "desk" } };
     default:
+      // room-3d-gaps R6: a figurine on the bed (`figure-<ending>`) opens that ending, as figuresLayer does.
+      if (id.startsWith("figure-") && ENDING_KINDS.includes(id.slice("figure-".length) as EndingKind)) return { action: "figure-open", data: { ending: id.slice("figure-".length) } };
       return null;
   }
 }
@@ -199,6 +212,14 @@ export interface RoomPosted {
   readonly glow?: string | null;
   /** #104: the mug's last word posted, as `act:seq`. */
   readonly mug?: string | null;
+  /** room-3d-gaps R3: today's meal on the table — "none" / "there" / "eaten". */
+  readonly mealState?: string | null;
+  /** room-3d-gaps R6: the endings reached, as JSON (a figurine each on the bed). */
+  readonly figures?: string | null;
+  /** room-3d-gaps R1: the delivery at the door — the chain-ajar, the hand ("none"/"bag"/"blood"), the bag on the floor. */
+  readonly doorChain?: boolean | null;
+  readonly doorHand?: string | null;
+  readonly doorBag?: boolean | null;
   readonly paused: boolean;
 }
 export const NOTHING_POSTED: RoomPosted = { main: null, day: null, faceSpot: null, objects: null, prints: null, chick: null, paused: false };
@@ -215,6 +236,14 @@ export interface RoomWant {
   readonly glow?: string | null;
   /** author 2026-11-27 (#104): the mug's word, as `act:seq` (hold / sip / glug / down); null: nothing to say. */
   readonly mug?: string | null;
+  /** room-3d-gaps R3: today's meal on the table — "none" / "there" / "eaten"; null: leave it to the day table. */
+  readonly mealState?: string | null;
+  /** room-3d-gaps R6: the endings reached (a figurine each on the bed); empty = none. */
+  readonly figures?: readonly string[];
+  /** room-3d-gaps R1: the door's delivery, from the same state the photo door view reads. */
+  readonly doorChain?: boolean;
+  readonly doorHand?: "none" | "bag" | "blood";
+  readonly doorBag?: boolean;
 }
 
 /**
@@ -271,8 +300,57 @@ export function roomPosts(prev: RoomPosted, want: RoomWant): { readonly posts: r
       posts.push({ target: ROOM_TARGET, mug: mug.split(":")[0] });
       next = { ...next, mug };
     }
+    // room-3d-gaps R3: today's meal on the table (null leaves it to the day table)
+    const mealState = want.mealState ?? null;
+    if (mealState !== null && mealState !== (prev.mealState ?? null)) {
+      posts.push({ target: ROOM_TARGET, mealState });
+      next = { ...next, mealState };
+      locate = true;
+    }
+    // room-3d-gaps R6: the figurines on the bed, on change (only when the facing provides them)
+    if (want.figures !== undefined) {
+      const figures = JSON.stringify([...want.figures]);
+      if (figures !== (prev.figures ?? null)) {
+        posts.push({ target: ROOM_TARGET, figures: [...want.figures] });
+        next = { ...next, figures };
+        locate = true;
+      }
+    }
+    // room-3d-gaps R1: the delivery at the door, each axis on change
+    if (want.doorChain !== undefined && want.doorChain !== (prev.doorChain ?? null)) {
+      posts.push({ target: ROOM_TARGET, doorChain: want.doorChain });
+      next = { ...next, doorChain: want.doorChain };
+    }
+    if (want.doorHand !== undefined && want.doorHand !== (prev.doorHand ?? null)) {
+      posts.push({ target: ROOM_TARGET, doorHand: want.doorHand });
+      next = { ...next, doorHand: want.doorHand };
+      locate = true;
+    }
+    if (want.doorBag !== undefined && want.doorBag !== (prev.doorBag ?? null)) {
+      posts.push({ target: ROOM_TARGET, doorBag: want.doorBag });
+      next = { ...next, doorBag: want.doorBag };
+      locate = true;
+    }
   } else locate = false;
   return { posts, next, locate };
+}
+
+/** room-3d-gaps R1: the door's delivery as the three room fields, from the door beat's state (null when not a door view). */
+export function doorFields(state: DoorFieldState | null): { doorChain: boolean; doorHand: "none" | "bag" | "blood"; doorBag: boolean } {
+  if (!state) return { doorChain: false, doorHand: "none", doorBag: false };
+  const open = state.at === "chainOpen" || state.at === "holding";
+  const hand: "none" | "bag" | "blood" = state.at === "holding" ? (state.bleeding ? "blood" : "bag") : "none";
+  return { doorChain: open, doorHand: hand, doorBag: state.at === "onDesk" };
+}
+/** What `doorFields` reads: the door beat's current state and whether the hand bleeds today. */
+export interface DoorFieldState {
+  readonly at: string | null;
+  readonly bleeding: boolean;
+}
+
+/** room-3d-gaps R3: the meal-on-the-table state the room is told, from the game's own `deskMeal`. */
+export function mealField(at: { readonly eaten: boolean } | null): "none" | "there" | "eaten" {
+  return at === null ? "none" : at.eaten ? "eaten" : "there";
 }
 
 export const locateCommand = (): object => ({ target: ROOM_TARGET, locate: [...LOCATE_IDS] });
