@@ -21,6 +21,8 @@ export interface DockApp {
   readonly icon: string;
   readonly name: Pair;
   readonly window: Pair | null;
+  /** #202 (2026-12-01): what the window says instead, on those days (the same shape as Kuro's lines). */
+  readonly windows: readonly KuroLine[];
   readonly kuro: readonly KuroLine[];
   readonly gone: { readonly fromDay: number; readonly text: Pair } | null;
 }
@@ -36,6 +38,8 @@ export interface DockEntry {
   readonly window: string | null;
   /** What Kuro says on a click today, or null (nothing matches, or the app is gone). */
   readonly kuro: string | null;
+  /** #202: how alive the window's line is: 0 still (days 1–9), 1 a few letters drift (10–15), 2 more of them (16–18). */
+  readonly alive: 0 | 1 | 2;
 }
 
 const REAL_APPS = ["msgs", "tingtalk", "workbench", "browser"];
@@ -69,26 +73,32 @@ function day(v: unknown, where: string): number {
 
 function app(v: unknown, where: string): DockApp {
   if (!isRecord(v)) return fail(where, "an app must be an object");
-  onlyKeys(v, ["id", "icon", "name", "window", "kuro", "gone"], where);
+  onlyKeys(v, ["id", "icon", "name", "window", "windows", "kuro", "gone"], where);
   const id = text(v.id, `${where}.id`);
   if (!/^[a-z][a-z0-9-]*$/.test(id)) fail(`${where}.id`, `"${id}" is not a lowercase id`);
   if (REAL_APPS.includes(id)) fail(`${where}.id`, `"${id}" is one of the real apps`);
   const icon = text(v.icon, `${where}.icon`);
   if (!/^\/os\/[a-z0-9-]+\.svg$/.test(icon)) fail(`${where}.icon`, `"${icon}" is not /os/<name>.svg`);
 
-  const kuro: KuroLine[] = [];
-  if (v.kuro !== undefined) {
-    if (!Array.isArray(v.kuro) || v.kuro.length === 0) fail(`${where}.kuro`, "expected a non-empty list");
-    (v.kuro as unknown[]).forEach((entry, i) => {
-      const at = `${where}.kuro[${i}]`;
+  const dayLines = (key: "kuro" | "windows"): KuroLine[] => {
+    const out: KuroLine[] = [];
+    const list = v[key];
+    if (list === undefined) return out;
+    if (!Array.isArray(list) || list.length === 0) fail(`${where}.${key}`, "expected a non-empty list");
+    (list as unknown[]).forEach((entry, i) => {
+      const at = `${where}.${key}[${i}]`;
       if (!isRecord(entry)) return fail(at, "must be an object");
       const days = entry.days;
       if (!Array.isArray(days) || days.length !== 2) return fail(`${at}.days`, "expected [from, to]");
       const [from, to] = [day(days[0], `${at}.days[0]`), day(days[1], `${at}.days[1]`)];
       if (from > to) fail(`${at}.days`, `${from} is after ${to}`);
-      kuro.push({ from, to, text: pair(entry, at, ["days"]) });
+      if (out.some((o) => from <= o.to && o.from <= to)) fail(`${at}.days`, "overlaps another entry");
+      out.push({ from, to, text: pair(entry, at, ["days"]) });
     });
-  }
+    return out;
+  };
+  const kuro = dayLines("kuro");
+  const windows = dayLines("windows");
 
   let gone: DockApp["gone"] = null;
   if (v.gone !== undefined) {
@@ -97,8 +107,9 @@ function app(v: unknown, where: string): DockApp {
   }
 
   const win = v.window === undefined ? null : pair(v.window, `${where}.window`);
+  if (windows.length && !win) fail(`${where}.windows`, "needs a plain `window` for the other days");
   if (!win && kuro.length === 0 && !gone) fail(where, "does nothing: no window, no kuro line, not gone");
-  return { id, icon, name: pair(v.name, `${where}.name`), window: win, kuro, gone };
+  return { id, icon, name: pair(v.name, `${where}.name`), window: win, windows, kuro, gone };
 }
 
 /** Parses and checks a dock file. Pure; exported for tests. */
@@ -118,13 +129,15 @@ export function dockFor(day: number, locale: Locale = getLocale(), apps: readonl
   return apps.map((a): DockEntry => {
     const gone = a.gone !== null && a.gone.fromDay <= day;
     const line = gone ? undefined : a.kuro.find((k) => k.from <= day && day <= k.to);
+    const say = gone ? undefined : a.windows.find((k) => k.from <= day && day <= k.to);
     return {
       id: a.id,
       icon: a.icon,
       name: a.name[locale],
       gone,
-      window: gone ? a.gone!.text[locale] : (a.window?.[locale] ?? null),
+      window: gone ? a.gone!.text[locale] : (say?.text[locale] ?? a.window?.[locale] ?? null),
       kuro: line?.text[locale] ?? null,
+      alive: gone ? 0 : day >= 16 ? 2 : day >= 10 ? 1 : 0,
     };
   });
 }

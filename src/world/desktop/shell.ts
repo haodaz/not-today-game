@@ -328,7 +328,21 @@ export function leavePill(word: string, action: SafeHtml): SafeHtml {
 function decoyWindow(m: ShellModel): SafeHtml | null {
   const open = m.dock.decoys?.find((d) => d.id === m.dock.decoyOpen);
   if (!open || open.window === null) return null;
-  return html`<div class="win sysw" role="dialog" aria-label="${open.name}" data-decoy="${open.id}"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">${open.name}</span><button type="button" class="x" data-action="decoy-close" aria-label="${t("dialogue.close")}">×</button></div><div class="body"><p>${open.window}</p></div></div>`;
+  return html`<div class="win sysw" role="dialog" aria-label="${open.name}" data-decoy="${open.id}"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">${open.name}</span><button type="button" class="x" data-action="decoy-close" aria-label="${t("dialogue.close")}">×</button></div><div class="body"><p${open.alive ? html` class="alive" data-alive="${open.alive}"` : null}>${aliveText(open.window, open.alive)}</p></div></div>`;
+}
+
+/**
+ * #202 (author 2026-11-28: 「其他页面奇怪的效果」): from day 10 a few letters of a decoy window's line
+ * drift off their places and come back, like the screen's text creatures (textlife) but inside the line;
+ * from day 16 more of them, further. No veil, no blur: the line stays readable. Every letter is its own
+ * span; which ones move is fixed by position (every 5th, then every 3rd), the CSS does the rest.
+ */
+export function aliveText(text: string, alive: 0 | 1 | 2, seed = 0): SafeHtml | string {
+  if (!alive) return text;
+  const every = alive === 2 ? 3 : 5;
+  // `seed` (a row's index in a list) shifts which letters move and when, so rows do not move in step
+  const k = (seed * 2) % every;
+  return html`${[...text].map((ch, i) => ((i + k) % every === every - 1 ? html`<span class="drift" style="--i:${i + seed * 5}">${ch}</span>` : html`<span>${ch}</span>`))}`;
 }
 
 function monitor(m: ShellModel, mon: MonitorModel): SafeHtml {

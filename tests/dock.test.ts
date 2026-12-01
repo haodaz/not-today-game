@@ -223,7 +223,8 @@ describe("decoys on the dock", () => {
     const page = shown(10, { decoyWindow: "trash" });
     const trash = dockFor(10, "zh").find((d) => d.id === "trash")!;
     expect(page).toContain(`<div class="win sysw" role="dialog" aria-label="${trash.name}" data-decoy="trash">`);
-    expect(page).toContain(`<p>${trash.window}</p>`);
+    // #202: from day 10 the line is letters in spans (some drift); its text is the window line
+    expect(page.replace(/<span[^>]*>|<\/span>/g, "")).toContain(`data-alive="1">${trash.window}</p>`);
     expect(page).toContain(`data-action="decoy-close" aria-label="${t("dialogue.close")}"`);
     expect(shown(10)).not.toContain("sysw");
     const { session, ctx } = click(10);

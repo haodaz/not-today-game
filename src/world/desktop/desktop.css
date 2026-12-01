@@ -63,6 +63,18 @@ html,body{margin:0;background:#2b2e33;font-family:var(--font);color:var(--ink);f
 .win.sysw{left:50%;top:50%;width:440px;height:220px;transform:translate(-50%,-50%);z-index:5}
 .win.sysw .body{align-items:center;justify-content:center;padding:0 24px;text-align:center;color:var(--ink-3);font-size:13px}
 .win.sysw .body p{margin:0}
+/* #202 (2026-12-01): from day 10 a few letters of the line leave their places and come back, as if the
+   line were breathing; from day 16 more of them, further, and one goes the wrong way first. Readable throughout. */
+.win.sysw .body p.alive{color:var(--ink,#2a2622)}
+.win.sysw .body p.alive span{display:inline-block;white-space:pre}
+.filesw .alive span{display:inline-block;white-space:pre}
+.filesw .alive .drift{animation:sys-drift 6.4s ease-in-out infinite;animation-delay:calc(var(--i) * -0.91s)}
+.filesw .alive[data-alive="2"] .drift{animation-name:sys-drift2;animation-duration:4.2s}
+.win.sysw .body p.alive .drift{animation:sys-drift 5.2s ease-in-out infinite;animation-delay:calc(var(--i) * -0.73s)}
+.win.sysw .body p[data-alive="2"] .drift{animation-name:sys-drift2;animation-duration:3.6s}
+@keyframes sys-drift{0%,62%,100%{transform:none}74%{transform:translate(0,-3px) rotate(-4deg)}86%{transform:translate(1px,1px) rotate(2deg)}}
+@keyframes sys-drift2{0%,40%,100%{transform:none}52%{transform:translate(-2px,-7px) rotate(-9deg)}64%{transform:translate(3px,4px) rotate(6deg) scaleY(1.2)}78%{transform:translate(0,-2px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.win.sysw .body p.alive .drift,.filesw .alive .drift{animation:none}}
 .win.sysw .bar .x{margin-left:auto;border:0;background:none;font:inherit;font-size:16px;line-height:1;color:var(--ink-3);cursor:pointer;padding:4px 6px;border-radius:6px}
 .win.sysw .bar .x:hover,.win.sysw .bar .x:focus-visible{background:rgba(0,0,0,.06);color:var(--ink)}
 /* The 文件 / 回收站 window (desktop-ui 2026-11-02): a folder rail, the file list, the open body. */
