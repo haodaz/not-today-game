@@ -1,36 +1,38 @@
-// The kept figures on the bed (room-3d-gaps R6, 2026-12-01): one small figurine per ending ever reached.
-// On the photo bed view figuresLayer draws them; on a frame view they are off, so the room draws them here.
-// Small, simple, clearly a collectible — an original little standing piece, one colour per ending (the colours
-// are rough stand-ins for the ending pictures; Claude tunes them). Built from kit primitives only; no textures,
-// no characters. The game sends the list through `setFigures` (room3d/PROTOCOL.md: `figures`).
+// The kept figures on the bed (room-3d-gaps R6, 2026-12-01): one figure per ending ever reached.
+// On the photo bed view figuresLayer draws the endings' own figure pictures (content/title.json `figures`,
+// /room/fig_<kind>.png, cut out); the room stands the same pictures on the blanket as little upright cards that
+// always face the eye, so the photo and the room show the same five things. Clicked → `figure-open`.
+// The game sends the list through `setFigures` (room3d/PROTOCOL.md: `figures`).
 const KINDS = ["bad", "survive", "warm", "good", "collapse"];
-// rough colours, to be matched to the ending pictures: ash / cold blue / amber / green / deep red
-const COLOR = { bad: 0x6b6e74, survive: 0x8aa0b4, warm: 0xd2a24f, good: 0x5c9a63, collapse: 0x9a3a32 };
+/** How tall a figure stands on the blanket (metres); its width follows its picture. */
+const TALL = 0.2;
 export default {
   id: "figures",
-  slot: "figures", // on the blanket near the pillow end; local +x runs the row
-  build({ THREE, M, cyl, ball, box, add, into }) {
+  slot: "figures", // on the blanket, the near side of the bed; local +x runs along the bed toward its foot
+  build({ THREE, add }) {
     const groups = {};
+    const loader = new THREE.TextureLoader();
     KINDS.forEach((kind, i) => {
       const g = new THREE.Group();
-      g.position.set((i - (KINDS.length - 1) / 2) * 0.075, 0, 0);
+      g.position.set(i * 0.2, 0, (i % 2) * 0.06); // a loose row, every other one a little further in
       g.visible = false;
       add(g);
       groups[kind] = g;
-      const m = M({ color: COLOR[kind], roughness: 0.55 });
-      into(g, () => {
-        cyl(0.019, 0.01, m, 0, 0.005, 0, { seg: 16 });                 // a little base
-        cyl(0.012, 0.045, m, 0, 0.032, 0, { seg: 16 });                // a tapered body
-        ball(0.016, m, 0, 0.062, 0, {});                               // a round head
-        // one small tell per ending so the five are not identical
-        if (kind === "good") ball(0.006, m, 0, 0.082, 0.004, {});       // a small ear/crest
-        else if (kind === "collapse") box(0.03, 0.006, 0.006, m, 0, 0.06, 0, { r: 0.002 }); // arms out
-        else if (kind === "warm") cyl(0.02, 0.004, m, 0, 0.072, 0, { seg: 16 }); // a brim
-        else if (kind === "survive") box(0.01, 0.018, 0.01, m, 0, 0.078, 0, { r: 0.003 }); // a cap
+      const mat = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, alphaTest: 0.08 });
+      const sprite = new THREE.Sprite(mat);
+      sprite.center.set(0.5, 0.02); // standing on its feet
+      sprite.scale.set(TALL, TALL, 1);
+      // as the mug's steam: the occlusion / edge pass leaves a see-through card alone (else it draws a black block)
+      sprite.isLine2 = true; sprite.userData.noEdge = true;
+      loader.load(`/room/fig_${kind}.png`, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        mat.map = tex; mat.needsUpdate = true;
+        const im = tex.image; if (im && im.height) sprite.scale.set(TALL * (im.width / im.height), TALL, 1);
       });
+      g.add(sprite);
     });
     return {
-      // room-3d-gaps R6: show a figurine for each ending reached (ids "figure-<kind>"); none reached = nothing
+      // room-3d-gaps R6: show a figure for each ending reached (ids "figure-<kind>"); none reached = nothing
       setFigures(list) {
         const reached = new Set((list ?? []).map((s) => String(s).replace(/^figure-/, "")));
         for (const kind of KINDS) groups[kind].visible = reached.has(kind);

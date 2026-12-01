@@ -7,7 +7,7 @@
 export default {
   id: "delivery",
   slot: "delivery", // the inner face of the door; local -z reaches into the room
-  build({ THREE, M, mat, box, cyl, tube, add, into }) {
+  build({ THREE, M, mat, box, cyl, ball, tube, add, into }) {
     const skin = M({ color: 0xc7a688, roughness: 0.74 });               // a plain hand
     const blood = M({ color: 0x5c2a30, roughness: 0.3 });               // darkened and wet, the room's flesh
     const bagPaper = M({ color: 0xcdb085, roughness: 0.86 });           // unbleached paper, no print
@@ -16,22 +16,30 @@ export default {
     const skinMeshes = [];
     const S = (m) => { skinMeshes.push(m); return m; };
 
-    // the door ajar: a dark vertical sliver just inside the leaf, and the chain taut across it
+    // The door itself opens on its chain (room.js setDoorAjar, 2026-12-01): the leaf turns in on its hinges and
+    // the chain pulls straight, so nothing of that is drawn here. `chainG` stays as an empty group for the hook.
     const chainG = new THREE.Group(); add(chainG); chainG.visible = false;
-    into(chainG, () => {
-      box(0.016, 1.9, 0.08, dark, -0.33, 1.0, -0.04, { cast: false, noEdge: true });
-      cyl(0.005, 0.46, mat.brass, -0.33, 1.3, -0.03, { rz: Math.PI / 2 + 0.25, seg: 10 }); // the chain, pulled straight
-    });
 
-    // the hand and wrist, reaching in through the gap, holding a bag
+    // the hand and wrist, out of the gap on the knob side (local x ≈ -0.41, the leaf's edge once it is ajar),
+    // reaching into the room at chest height and holding the bag by its handles; the bag hangs under it
     const handG = new THREE.Group(); add(handG); handG.visible = false;
     into(handG, () => {
-      S(cyl(0.033, 0.18, skin, -0.3, 1.14, 0.0, { rx: Math.PI / 2 - 0.2, seg: 16 }));   // forearm through the gap
-      S(box(0.085, 0.034, 0.1, skin, -0.3, 1.09, -0.12, { r: 0.012 }));                  // palm
-      for (let k = 0; k < 4; k++) S(cyl(0.011, 0.075, skin, -0.33 + k * 0.022, 1.08, -0.18, { rx: Math.PI / 2 - 0.45, seg: 8 })); // four fingers, curled round the handle
-      S(cyl(0.013, 0.055, skin, -0.25, 1.08, -0.13, { rz: 0.7, seg: 8 }));               // thumb
-      box(0.17, 0.21, 0.11, bagPaper, -0.3, 0.95, -0.2, { r: 0.012 });                   // the bag it holds
-      for (const s of [-1, 1]) tube([[-0.3 + s * 0.055, 1.06, -0.17], [-0.3 + s * 0.06, 1.12, -0.19], [-0.3 + s * 0.03, 1.12, -0.23], [-0.3, 1.07, -0.24]], 0.0028, cord);
+      // forearm and wrist: a soft tube out of the dark gap, angling into the room toward the viewer's side
+      // a dark sleeve out of the gap (a rider's jacket, no colours, no logo); only the wrist and the hand are bare
+      const sleeve = M({ color: 0x2a2d33, roughness: 0.92 });
+      tube([[-0.47, 1.165, 0.08], [-0.44, 1.16, -0.04], [-0.405, 1.145, -0.13], [-0.375, 1.135, -0.185]], 0.046, sleeve);
+      box(0.1, 0.1, 0.035, sleeve, -0.372, 1.134, -0.19, { r: 0.03, ry: -0.5 });                      // the cuff
+      S(tube([[-0.385, 1.135, -0.17], [-0.36, 1.128, -0.215], [-0.335, 1.12, -0.25]], 0.03, skin));   // the wrist
+      S(ball(0.03, skin, -0.335, 1.12, -0.25));
+      S(box(0.072, 0.032, 0.09, skin, -0.31, 1.1, -0.29, { r: 0.012, ry: -0.35 }));                     // the back of the hand
+      for (let k = 0; k < 4; k++) { // fingers, hooked down round the handles: a knuckle, then the hanging part
+        const fx = -0.334 + k * 0.016, fz = -0.318 + k * 0.006;
+        S(ball(0.0095, skin, fx, 1.088, fz)); S(cyl(0.0085, 0.042, skin, fx, 1.064, fz - 0.006, { rx: 0.25, seg: 8 })); S(ball(0.0085, skin, fx, 1.043, fz - 0.012));
+      }
+      S(cyl(0.012, 0.05, skin, -0.285, 1.085, -0.27, { rz: 0.9, seg: 8 }));                             // thumb
+      box(0.2, 0.24, 0.12, bagPaper, -0.31, 0.84, -0.34, { r: 0.012, ry: -0.2 });                        // the bag it holds
+      box(0.2, 0.012, 0.12, M({ color: 0xb79a6e, roughness: 0.9 }), -0.31, 0.966, -0.34, { r: 0.004, ry: -0.2 }); // its folded top
+      for (const s of [-1, 1]) tube([[-0.31 + s * 0.06, 0.96, -0.33], [-0.31 + s * 0.05, 1.04, -0.33], [-0.31 + s * 0.02, 1.07, -0.33], [-0.31, 1.06, -0.33]], 0.0032, cord);
     });
 
     // the bag, set down on the floor just inside the door

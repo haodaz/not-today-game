@@ -35,7 +35,8 @@ export interface RoomCommand {
   readonly time: number;
   /** room-3d-room: 房间 0 / 床 1 / 门 2 / 窗 3 (room.js FACES). room-3d-gaps R5: `"up"` is the ceiling from the pillow (lying). */
   readonly face: 0 | 1 | 2 | 3 | "up";
-  readonly spot: "desk" | "meal" | "win" | "slit" | null;
+  /** `"door"` (2026-12-01): up to the door while a delivery is at it (outside.ts). */
+  readonly spot: "desk" | "meal" | "win" | "slit" | "door" | null;
   readonly lamp: boolean;
   readonly ceil: boolean;
   readonly rain: boolean;

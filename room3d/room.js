@@ -532,7 +532,7 @@ const SLOTS = {
   // room-3d-gaps R1: the delivery, at the inner face of the door (local -z reaches into the room)
   delivery: { x: (-1.3 + -0.4) / 2, y: 0, z: Z1 },
   // room-3d-gaps R6: the kept figures, standing on the bed near the pillow end
-  figures: { x: X1 - 0.5, y: 0.52, z: Z0 + 0.72, ry: -0.3 },
+  figures: { x: X1 - 0.7, y: 0.6, z: Z0 + 1.05, ry: -Math.PI / 2 }, // on the blanket, near side, from mid-bed toward the foot (local +x = world +z)
 };
 const KIT = { THREE, M, mat, box, cyl, ball, torus, tube, lathe, keys, label, face, place,
   add: (...o) => cur.add(...o),
@@ -832,30 +832,54 @@ box(0.026, 0.03, 0.028, mat.pvc, BED.x - 0.6, 0.3, Z0 + 0.02, { r: 0.005 });
 // ================= door =================
 const dx = (DOOR.x0 + DOOR.x1) / 2, dw = DOOR.x1 - DOOR.x0;
 let DOOR_LEAF = null; // the surge throws it open (day 17)
+/** room-3d-gaps R1: the door open on its chain (the delivery). `angle` < 0 turns the knob side into the room. */
+const DOOR_AJAR = { angle: -0.24, leaf: null, sag: null, taut: null, pos: [0, 0], on: false };
+function setDoorAjar(on) {
+  if (!DOOR_AJAR.leaf || DOOR_AJAR.on === on) return;
+  DOOR_AJAR.on = on;
+  DOOR_AJAR.leaf.rotation.y = on ? DOOR_AJAR.angle : 0;
+  DOOR_AJAR.leaf.position.set(on ? DOOR_AJAR.pos[0] : 0, 0, on ? DOOR_AJAR.pos[1] : 0);
+  DOOR_AJAR.sag.visible = !on; DOOR_AJAR.taut.visible = on;
+}
 G(dx, 0, Z1, () => {
   box(dw - 0.07, DOOR.h - 0.02, 0.01, new THREE.MeshBasicMaterial({ color: 0x050102 }), 0, (DOOR.h - 0.02) / 2, 0.14, { cast: false, noEdge: true }); // what is behind it: nothing to see
-  DOOR_LEAF = box(dw - 0.07, DOOR.h - 0.035, 0.042, mat.door, 0, (DOOR.h - 0.035) / 2 + 0.005, 0.05, { r: 0.003 }); // a plain flush door
   for (const s of [-1, 1]) { box(0.065, DOOR.h, 0.15, mat.pvc, s * (dw / 2 - 0.02), DOOR.h / 2, 0.03, { r: 0.004 }); box(0.04, DOOR.h + 0.02, 0.012, mat.pvc, s * (dw / 2 + 0.03), DOOR.h / 2 + 0.01, -0.006, { r: 0.003 }); } // jamb and architrave
   box(dw, 0.065, 0.15, mat.pvc, 0, DOOR.h - 0.012, 0.03, { r: 0.004 });
   box(dw + 0.1, 0.04, 0.012, mat.pvc, 0, DOOR.h + 0.04, -0.006, { r: 0.003 });
   box(dw - 0.08, 0.012, 0.09, mat.alu, 0, 0.006, 0.03, { cast: false }); // the threshold strip
   // seen from inside: hinges on the east jamb; knob, slide bolt and chain on the west; a spy-hole
   const hx = -(dw / 2 - 0.13), face0 = 0.029;
-  cyl(0.026, 0.008, mat.alu, hx, 1.0, face0 - 0.004, { rx: Math.PI / 2, seg: 28 });
-  cyl(0.011, 0.04, mat.alu, hx, 1.0, face0 - 0.024, { rx: Math.PI / 2 });
-  ball(0.028, mat.alu, hx, 1.0, face0 - 0.056, { s: [1, 1, 0.82] });
-  box(0.004, 0.012, 0.003, mat.black, hx, 1.0, face0 - 0.08, { cast: false, noEdge: true });
-  box(0.11, 0.034, 0.006, mat.brass, hx + 0.03, 1.38, face0 - 0.003, { r: 0.003 });              // bolt plate
-  for (const x of [-0.02, 0.05]) box(0.012, 0.022, 0.012, mat.brass, hx + 0.03 + x, 1.38, face0 - 0.011, { r: 0.003 }); // its two guides
-  cyl(0.0055, 0.13, mat.brass, hx + 0.01, 1.38, face0 - 0.012, { rz: Math.PI / 2, seg: 12 });
-  cyl(0.004, 0.02, mat.brass, hx + 0.06, 1.38, face0 - 0.022, { rx: Math.PI / 2 }); ball(0.007, mat.brass, hx + 0.06, 1.38, face0 - 0.034);
-  box(0.022, 0.05, 0.014, mat.brass, -dw / 2 + 0.012, 1.38, -0.05, { r: 0.003 });                // the keep on the jamb
-  box(0.1, 0.024, 0.005, mat.brass, hx + 0.03, 1.3, face0 - 0.003, { r: 0.002 });                // the chain's track
-  { // the chain: hooked on the frame, sagging to the track
-    const a = [-dw / 2 + 0.012, 1.35, -0.058], b = [hx + 0.07, 1.3, face0 - 0.008], n = 15;
-    for (let i = 0; i <= n; i++) { const u = i / n, sag = Math.sin(u * Math.PI) * 0.09; torus(0.0075, 0.002, mat.brass, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - sag, a[2] + (b[2] - a[2]) * u - sag * 0.15, { ry: i % 2 ? Math.PI / 2 : 0, rz: (u - 0.5) * 1.2, cast: false }); }
+  // room-3d-gaps R1 (2026-12-01): the leaf and everything fixed to it turn together, so the delivery can open the door on its chain
+  const leafG = new THREE.Group(); cur.add(leafG); DOOR_AJAR.leaf = leafG;
+  KIT.into(leafG, () => {
+  DOOR_LEAF = box(dw - 0.07, DOOR.h - 0.035, 0.042, mat.door, 0, (DOOR.h - 0.035) / 2 + 0.005, 0.05, { r: 0.003 }); // a plain flush door
+    cyl(0.026, 0.008, mat.alu, hx, 1.0, face0 - 0.004, { rx: Math.PI / 2, seg: 28 });
+    cyl(0.011, 0.04, mat.alu, hx, 1.0, face0 - 0.024, { rx: Math.PI / 2 });
+    ball(0.028, mat.alu, hx, 1.0, face0 - 0.056, { s: [1, 1, 0.82] });
+    box(0.004, 0.012, 0.003, mat.black, hx, 1.0, face0 - 0.08, { cast: false, noEdge: true });
+    box(0.11, 0.034, 0.006, mat.brass, hx + 0.03, 1.38, face0 - 0.003, { r: 0.003 });              // bolt plate
+    for (const x of [-0.02, 0.05]) box(0.012, 0.022, 0.012, mat.brass, hx + 0.03 + x, 1.38, face0 - 0.011, { r: 0.003 }); // its two guides
+    cyl(0.0055, 0.13, mat.brass, hx + 0.01, 1.38, face0 - 0.012, { rz: Math.PI / 2, seg: 12 });
+    cyl(0.004, 0.02, mat.brass, hx + 0.06, 1.38, face0 - 0.022, { rx: Math.PI / 2 }); ball(0.007, mat.brass, hx + 0.06, 1.38, face0 - 0.034);
+    box(0.1, 0.024, 0.005, mat.brass, hx + 0.03, 1.3, face0 - 0.003, { r: 0.002 });                // the chain's track
+    cyl(0.011, 0.006, mat.brass, 0, 1.5, face0 - 0.003, { rx: Math.PI / 2, seg: 20 }); cyl(0.006, 0.007, mat.lens, 0, 1.5, face0 - 0.004, { rx: Math.PI / 2, seg: 16 }); // spy-hole
+  });
+  const sagG = new THREE.Group(); cur.add(sagG); DOOR_AJAR.sag = sagG;
+  KIT.into(sagG, () => {
+    { // the chain: hooked on the frame, sagging to the track
+      const a = [-dw / 2 + 0.012, 1.35, -0.058], b = [hx + 0.07, 1.3, face0 - 0.008], n = 15;
+      for (let i = 0; i <= n; i++) { const u = i / n, sag = Math.sin(u * Math.PI) * 0.09; torus(0.0075, 0.002, mat.brass, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - sag, a[2] + (b[2] - a[2]) * u - sag * 0.15, { ry: i % 2 ? Math.PI / 2 : 0, rz: (u - 0.5) * 1.2, cast: false }); }
+    }
+  });
+  { // ajar on the chain: the leaf turned a little on its hinges (inward), the chain pulled straight from the keep to the track
+    const px = (dw - 0.07) / 2, pz = face0, c = Math.cos(DOOR_AJAR.angle), sn = Math.sin(DOOR_AJAR.angle);
+    const turn = (x, z) => [px + (x - px) * c + (z - pz) * sn, pz - (x - px) * sn + (z - pz) * c];
+    DOOR_AJAR.pos = [px - (px * c + pz * sn), pz - (-px * sn + pz * c)];
+    const tautG = new THREE.Group(); cur.add(tautG); tautG.visible = false; DOOR_AJAR.taut = tautG;
+    const a = [-dw / 2 + 0.012, 1.35, -0.058], [bx, bz] = turn(hx + 0.07, face0 - 0.008), b = [bx, 1.31, bz], n = 12;
+    KIT.into(tautG, () => { for (let i = 0; i <= n; i++) { const u = i / n; torus(0.0075, 0.002, mat.brass, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * 0.006, a[2] + (b[2] - a[2]) * u, { ry: i % 2 ? Math.atan2(b[0] - a[0], b[2] - a[2]) : Math.atan2(b[0] - a[0], b[2] - a[2]) + Math.PI / 2 }); } });
   }
-  cyl(0.011, 0.006, mat.brass, 0, 1.5, face0 - 0.003, { rx: Math.PI / 2, seg: 20 }); cyl(0.006, 0.007, mat.lens, 0, 1.5, face0 - 0.004, { rx: Math.PI / 2, seg: 16 }); // spy-hole
+  box(0.022, 0.05, 0.014, mat.brass, -dw / 2 + 0.012, 1.38, -0.05, { r: 0.003 });                // the keep on the jamb
   for (const y of [0.25, 1.05, 1.8]) { cyl(0.007, 0.1, mat.alu, dw / 2 - 0.052, y, 0.02, { seg: 10 }); box(0.03, 0.09, 0.002, mat.alu, dw / 2 - 0.07, y, 0.027, { cast: false }); }
 });
 let ROCKER;
@@ -2762,12 +2786,15 @@ function apply() {
 // windows are looked out of (author 2026-11-16: both windows can be approached, so the block opposite can carry anomalies).
 // room-3d-gaps R5: the ceiling from the pillow (face "up"), for the lying view on days 10-17. The
 // collapse on the ceiling follows dayLook like the walls (the flesh shader is global).
-FACES.up = { name: "顶", yaw: -Math.PI / 2, eye: new THREE.Vector3(BED.x, 0.62, BED.z0 + 0.42), pitch: 1.38, fov: 62, photo: "/room/shots/ceiling_day.jpg" };
+FACES.up = { name: "顶", yaw: 2.44, eye: new THREE.Vector3(BED.x, 0.62, BED.z0 + 0.42), pitch: 0.86, fov: 62, // from the pillow toward the dish (0.1, 2.7, 0.1) (2026-12-01: the first aim looked at the bare corner)
+  photo: "/room/shots/ceiling_day.jpg" };
 const SPOTS = {
   desk: { face: 0, eye: DESK_EYE, pitch: -1.02, fov: 52, name: "桌面", go: "走到桌前" },
   meal: { face: 3, eye: MEAL_EYE, pitch: -0.74, fov: 30, name: "饭桌", go: "走到饭桌前" },
   win: { face: 3, eye: new THREE.Vector3(X0 + 1.05, 1.52, (WIN.z0 + WIN.z1) / 2), pitch: -0.02, fov: 36, name: "大窗前", go: "走到窗前" },
   slit: { face: 1, eye: new THREE.Vector3(X1 - 0.45, 1.5, (SLIT.z0 + SLIT.z1) / 2), pitch: -0.02, fov: 36, name: "小窗前", go: "走到小窗前" },
+  // 2026-12-01: up to the door, the knob side in the middle, while a delivery stands at it on its chain
+  door: { face: 2, eye: new THREE.Vector3(-1.62, 1.34, Z1 - 1.75), yaw: 0.42, pitch: -0.16, fov: 46, name: "门前", go: "走到门前" },
 };
 const spotsOf = (face) => Object.keys(SPOTS).filter((k) => SPOTS[k].face === face);
 function showFace() {
@@ -3412,8 +3439,8 @@ function frame(now) {
     if (Math.abs(state.look.x) + Math.abs(state.look.y) < 0.001) state.look.x = state.look.y = 0;
   }
   // a head turns on a neck: the eye swings sideways a little as it rotates, which is where the parallax comes from
-  const yaw = state.yaw + yawOffNow * (1 - k) - state.look.x * 0.3 * (1 - k * 0.5), pitch = -state.look.y * 0.16 + pitchNow * (1 - k) + k * SPOTS[state.spot].pitch;
-  camera.rotation.set(pitch, yaw, 0);
+  const yaw = state.yaw + yawOffNow * (1 - k) + k * (SPOTS[state.spot].yaw ?? 0) - state.look.x * 0.3 * (1 - k * 0.5), pitch = -state.look.y * 0.16 + pitchNow * (1 - k) + k * SPOTS[state.spot].pitch;
+  camera.rotation.set(pitch, yaw, 0); state.camDirty = false;
   const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   camera.position.copy(eyeNow).lerp(SPOTS[state.spot].eye, k).addScaledVector(right, state.look.x * 0.14);
   camera.position.y += state.look.y * -0.05 + Math.sin(now / 2600) * 0.003;
@@ -3767,6 +3794,7 @@ function setFace(n) {
   state.turn = null; state.face = n === "up" ? "up" : ((n % 4) + 4) % 4; // room-3d-gaps R5: "up" is the ceiling
   const f = FACES[state.face];
   state.yaw = f.yaw; eyeNow.copy(f.eye); pitchNow = f.pitch; yawOffNow = f.yawOff ?? 0;
+  state.camDirty = true; // the camera itself moves on the next frame: a `locate` before that would measure the old wall
   showFace();
 }
 function setSpot(spot) {
@@ -3812,11 +3840,12 @@ function command(m) {
     if (m.doorHand != null) DELIVERY.hand = String(m.doorHand);
     if (m.doorBag != null) DELIVERY.bag = !!m.doorBag;
     hooksOf("delivery")?.setDelivery(DELIVERY.chain, DELIVERY.hand, DELIVERY.bag);
+    setDoorAjar(DELIVERY.chain || DELIVERY.hand !== "none"); // the leaf itself opens on the chain
   }
   if (m.glow !== undefined) GLOW.id = m.glow ? String(m.glow) : null; // day1-playtest-1117 R6: { glow: id } / { glow: null }
   if (m.walkman != null) { WALKMAN.g.visible = !!m.walkman; WALKMAN.playing = m.walkman === "playing"; } // true / "stopped" = there, still; "playing" = there, reels turning; false = not there
   if (m.chick != null && m.chick !== CHICK_FACE.name) CHICK_FACE.paint(String(m.chick));
-  if (m.locate) { const rects = {}; for (const id of m.locate) rects[id] = locate(id); try { window.parent.postMessage({ source: "nt-room", type: "where", rects, face: state.face, spot: state.desk ? state.spot : null, moving: !!state.turn || Math.abs(state.deskK - (state.desk ? 1 : 0)) > 0.01 }, "*"); } catch {} }
+  if (m.locate) { const rects = {}; for (const id of m.locate) rects[id] = locate(id); try { window.parent.postMessage({ source: "nt-room", type: "where", rects, face: state.face, spot: state.desk ? state.spot : null, moving: !!state.turn || !!state.camDirty || Math.abs(state.deskK - (state.desk ? 1 : 0)) > 0.01 }, "*"); } catch {} }
   if (m.far != null) FAR.to = Math.max(0, Math.min(1, Number(m.far)));
   if (m.mug != null) { const k = String(m.mug); if (k === "hold") COFFEE.hold = true; else if (k === "down") COFFEE.hold = false; else if (k === "sip" || k === "gulp" || k === "glug") drink(k); } // #104
   if (m.wake) wake();

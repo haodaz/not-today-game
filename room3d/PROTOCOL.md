@@ -21,7 +21,7 @@ message is not on this page, `tests/room-protocol.test.ts` fails.
 | `snap` | `false` | with `day`: keep the current look instead of jumping to the day's (a fade the game drives) |
 | `time` | hour, 6–24 | daylight, the window, the lights across the yard |
 | `face` | 0–3, or `"up"` | which wall the camera faces: 0 the desk wall (房间), 1 the bed wall (床), 2 the door wall (门), 3 the window wall (窗); `"up"` is the ceiling from the pillow (lying, room-3d-gaps R5) |
-| `spot` | `"desk"`, `"meal"`, `"win"`, `"slit"` or `null` | the camera goes up to that spot; `null` stands back |
+| `spot` | `"desk"`, `"meal"`, `"win"`, `"slit"`, `"door"` or `null` | the camera goes up to that spot; `null` stands back; `"door"` (2026-12-01): the knob side of the door, while a delivery stands at it |
 | `far` | 0–1 | how far the camera has pulled back (the endings' pull-out) |
 | `pause` | boolean | stop or restart drawing (a frame the game has hidden) |
 
