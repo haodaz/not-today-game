@@ -104,8 +104,16 @@ function voiceView(b: Extract<Bubble, { kind: "msg" }>, c: BubbleCtx, index: num
   return { key: `${c.register}:${c.conv}:${index}`, who: b.side === "me" ? "me" : b.who, playing: c.voice, nowMs: c.nowMs, hissOnly: voiceDay(voiceTable, c.today).hiss >= 1 };
 }
 
+/** Older than yesterday: the story's own date, as a chat app prints it (author's rule: no 「第 N 天」 in the chats;
+ *  day 1 is 2028-10-16, as the newspaper footer and the work documents). */
+export function storyDateLabel(day: number): string {
+  const d = new Date(Date.UTC(2028, 9, 16 + Math.max(1, Math.round(day)) - 1));
+  const mon = d.toLocaleString("en", { month: "short", timeZone: "UTC" });
+  return t("msgs.date", { m: d.getUTCMonth() + 1, d: d.getUTCDate(), mon });
+}
+
 function dayLabel(day: number, today: number): SafeHtml {
-  return day === today ? tr("msgs.today") : day === today - 1 ? tr("msgs.yesterday") : tr("shell.day", { day });
+  return day === today ? tr("msgs.today") : day === today - 1 ? tr("msgs.yesterday") : html`${storyDateLabel(day)}`;
 }
 
 function renderBubble(b: Bubble, c: BubbleCtx, receipt: "read" | "unread" | null, stamp: string | null, index: number, later = false): SafeHtml | null {

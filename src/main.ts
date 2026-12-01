@@ -240,6 +240,10 @@ function startGame(store: Store, saved: boolean, prologue = false): void {
     if (lt) queueLaunchIntro(s, lt, s.launchShow);
     game.rerender();
   }
+  // Dev (2026-12-01): `&at=23:00` moves the clock on after everything above (booting resets it to the morning),
+  // to look at what has come in by then (an evening message, Dad's chat) without playing the day.
+  const atParam = import.meta.env.DEV ? params.get("at") : null;
+  if (atParam && /^\d{2}:\d{2}$/.test(atParam)) { game.session.clock = { ...game.session.clock, time: atParam > game.session.clock.time ? atParam : game.session.clock.time }; game.rerender(); }
   // Debug, beside ?day=N (a debug run is never saved): `&night=1` / `&shutdown=1` put that day's
   // night or shutdown beat in the box at once, staged as at bedtime; nothing is logged.
   if (!saved) {
