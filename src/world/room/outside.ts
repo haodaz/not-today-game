@@ -21,6 +21,7 @@ import { ringNow } from "@world/loop/guide";
 import { CHICK_STEP_MS, clampDay, glowTarget, deskCommand, deskPick, desk3dOn, faceCommand, faceLocateCommand, locateCommand, room3dOn, roomPick, LOCATE_RETRY_MS, NOTHING_POSTED, outsideCommand, pickBlocked, rectsFromWhere, ROOM_READY_NET_MS, roomPosts, type RoomPosted, type RoomWant } from "./desk3d";
 
 export { outsideCommand, roomHour, ROOM_TARGET, type RoomCommand } from "./desk3d";
+import { faceRoomFields } from "./hud";
 
 /** The room page's messages to the game all carry this `source`. */
 export const ROOM_SOURCE = "nt-room";
@@ -148,7 +149,12 @@ export function createRoom3dLayer(onMessage: (ctx: ActionContext, msg: RoomMessa
       // room-3d-room R2 / R3: a facing posts the room's things as 桌子 does; the guided mark's thing glows
       if (m === "face") {
         const glow = root.querySelector<HTMLElement>('.face-marks > [data-guide="on"]')?.dataset.id ?? null;
-        return { mode: m, main, objects: [...(state.found as readonly string[])], prints: printsOnDesk(state.day, events).length > 0, chick: chickFrameNow(state, events, ctx.session, now(), ctx.store.getRunId?.() ?? "run"), glow, mug: null };
+        // room-3d-gaps R1 / R3 / R6: the delivery, the meal and the figures, from the same state the photo reads
+        const fields = faceRoomFields(state, events, ctx.session);
+        // the delivery on the door wall (2026-12-01): the knob side sits at the picture's edge from where the player
+        // stands, so while the door is open on its chain the camera walks up to it (room.js SPOTS.door)
+        const atDoor = main && main.face === 2 && (fields.doorChain || fields.doorHand !== "none") ? { ...main, spot: "door" as const } : main;
+        return { mode: m, main: atDoor, objects: [...(state.found as readonly string[])], prints: printsOnDesk(state.day, events).length > 0, chick: chickFrameNow(state, events, ctx.session, now(), ctx.store.getRunId?.() ?? "run"), glow, mug: null, ...fields };
       }
       if (m !== "desk") return { mode: m, main, objects: [], prints: false, chick: "" };
       // R6: the guided object glows in the room itself

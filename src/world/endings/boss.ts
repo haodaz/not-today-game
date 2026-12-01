@@ -349,12 +349,12 @@ const bar = (v: number, max: number, kind: string): SafeHtml => html`<i class="$
  * boss's side, for when the design puts it there); a throw or a flip is their strike.
  */
 export const objectSprite = (id: string, pose: Pose | "assim" = "stance"): string =>
-  `/battle/party2/obj_${id}_${pose === "throw" || pose === "flip" ? "strike" : pose}.png`;
+  `/battle/party3/obj_${id}_${pose === "throw" || pose === "flip" ? "strike" : pose}.png`; // party3 (2026-11-28): the same figures made again from their sources at their own pixel size, solid (script/tools/clean-sprites.mjs)
 const faceOf = (b: BossBattle, m: Member): string => (m.kind === "player" ? `/player/${b.look}.png` : m.kind === "qkuro" ? "/battle/q-kuro.png" : objectSprite(m.id));
 /** The assimilated player, once crossed to Kuro's side, in Kuro's shape (author 2026-11-13: 「变成克总的形象」). */
-export const KURO_YOU = "/battle/party/kuro-you.png";
+export const KURO_YOU = "/battle/party3/kuro-you.png";
 const spriteOf = (b: BossBattle, m: Member, pose: Pose): string =>
-  m.kind === "player" ? (b.phase === "after" && b.strong ? KURO_YOU : `/battle/party/${b.look}-${pose === "hurt" ? "stance" : pose}.png`) : m.kind === "qkuro" ? "/battle/q-kuro.png" : objectSprite(m.id, pose);
+  m.kind === "player" ? (b.phase === "after" && b.strong ? KURO_YOU : `/battle/party3/${b.look}-${pose === "hurt" ? "stance" : pose}.png`) : m.kind === "qkuro" ? "/battle/party3/q-kuro.png" : objectSprite(m.id, pose);
 
 /**
  * boss-phase2-world: `world` is set while phase 2 plays in the code-built room behind the page

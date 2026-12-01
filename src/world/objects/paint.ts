@@ -102,7 +102,10 @@ export function paintFrame(canvas: PaintTarget, frame: Frame, object: string, ra
     }
     if (ink > 0) {
       g.fillStyle = `rgba(${inkRgb},${ink})`;
-      for (let y = 0; y < px.h; y++) for (let x = 0; x < px.w; x++) if (px.bits[y * px.w + x]) g.fillRect(offX + x * scale, offY + y * scale, cell, cell);
+      // The dictionary's letters (author 2026-12-01, 「文曲星的字看不清楚」): with the gap, a thinned stroke
+      // broke into a row of dots. Its lit pixels are drawn whole, so a stroke stays one line; the ghost keeps the gap.
+      const lit = frame.kind === "cells" ? scale : cell;
+      for (let y = 0; y < px.h; y++) for (let x = 0; x < px.w; x++) if (px.bits[y * px.w + x]) g.fillRect(offX + x * scale, offY + y * scale, lit, lit);
     }
     return;
   }

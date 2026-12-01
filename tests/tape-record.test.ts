@@ -109,7 +109,8 @@ describe("R2 · what it caught", () => {
     expect(files(store, night)).not.toContain(sleeptalkFileId(NIGHT_DAY));
     store.appendEvent({ kind: "lieDown" });
     const r = rig(store, "desktop", DEFAULT_CLOCK);
-    expect(files(store, r.session)).toContain(`data-file="${sleeptalkFileId(NIGHT_DAY)}"><span class="f-name">录音 9</span>`);
+    // #202: from day 10 the names are letters in spans (some drift); day 9's recording is read on day 10
+    expect(files(store, r.session).replace(/<span[^>]*>|<\/span>/g, "")).toContain(`data-file="${sleeptalkFileId(NIGHT_DAY)}">录音 9`);
     r.session.filesApp = { which: "files", tab: "downloads", open: null };
     r.act("file-open", { file: sleeptalkFileId(NIGHT_DAY) });
     expect(store.getEvents().at(-1)).toMatchObject({ kind: "open", target: `file:${sleeptalkFileId(NIGHT_DAY)}` });
@@ -118,7 +119,7 @@ describe("R2 · what it caught", () => {
     expect(open).toContain("<p>别关灯。</p><p>还没好。</p>");
     setContentLocale("en");
     try {
-      expect(files(store, r.session)).toContain(">Recording 9</span>");
+      expect(files(store, r.session).replace(/<span[^>]*>|<\/span>/g, "")).toContain(">Recording 9"); // #202: letters in spans from day 10
     } finally {
       setContentLocale("zh");
     }

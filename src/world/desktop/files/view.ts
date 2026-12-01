@@ -19,6 +19,7 @@ import { photoPicture, photoPlace, stageOfPhoto, type PhotoView } from "./album"
 import { markDiffs } from "./diff";
 import { dockFor } from "../dock";
 import { caughtBy, sleeptalkFileId, type SleepTalkTable } from "@state/sleeptalk";
+import { aliveText } from "@world/desktop/shell";
 
 export const BIN_TAB = "bin";
 
@@ -122,10 +123,13 @@ export function fileBody(file: FileEntry, fill: (s: string) => string): SafeHtml
 }
 
 /** The file list for the selected tab (a folder or the bin). */
-function fileList(files: readonly FileEntry[], openId: string | null, emptyLine: string | null): SafeHtml {
-  if (files.length === 0 && emptyLine !== null) return html`<div class="f-list"><div class="f-empty">${emptyLine}</div></div>`;
+/** #202 (2026-12-01): from day 10 a few letters of the file names drift and come back (shell.ts aliveText), more from 16. */
+export const filesAlive = (day: number): 0 | 1 | 2 => (day >= 16 ? 2 : day >= 10 ? 1 : 0);
+
+function fileList(files: readonly FileEntry[], openId: string | null, emptyLine: string | null, alive: 0 | 1 | 2 = 0): SafeHtml {
+  if (files.length === 0 && emptyLine !== null) return html`<div class="f-list"><div class="f-empty${alive ? " alive" : ""}"${alive ? html` data-alive="${alive}"` : null}>${aliveText(emptyLine, alive)}</div></div>`;
   const rows = files.map(
-    (f) => html`<button type="button" class="${cls("f-row", f.id === openId && "on")}" data-action="file-open" data-file="${f.id}"><span class="f-name">${f.name}</span>${f.date ? html`<span class="f-date">${f.date}</span>` : null}</button>`,
+    (f, row) => html`<button type="button" class="${cls("f-row", f.id === openId && "on")}" data-action="file-open" data-file="${f.id}"><span class="${cls("f-name", alive > 0 && "alive")}"${alive ? html` data-alive="${alive}"` : null}>${aliveText(f.name, alive, row)}</span>${f.date ? html`<span class="f-date">${f.date}</span>` : null}</button>`,
   );
   return html`<div class="f-list">${rows}</div>`;
 }
@@ -231,5 +235,5 @@ export function renderFiles(ctx: AppContext, live: LiveScreen | null = null): Sa
     ? html`<div class="f-open"><div class="f-open-bar"><button type="button" class="f-back" data-action="file-close" aria-label="${t("dialogue.close")}">‹</button><span class="f-title">${openFile.name}</span></div>${fileBody(openFile, fill)}</div>`
     : html`<div class="f-open empty"></div>`;
 
-  return frame(fileList(files, app.open, emptyLine), main);
+  return frame(fileList(files, app.open, emptyLine, filesAlive(day)), main);
 }

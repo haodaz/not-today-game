@@ -160,6 +160,6 @@ describe("the bin follows the day", () => {
     expect(binListed(16, [], new Set())).toEqual([]);
     const ctx = ctxOf(storeAt(16));
     openFilesApp(ctx, "trash");
-    expect(render(ctx)).toContain(filesData.goneLine.t);
+    expect(render(ctx).replace(/<span[^>]*>|<\/span>/g, "")).toContain(filesData.goneLine.t); // #202: letters in spans from day 10
   });
 });

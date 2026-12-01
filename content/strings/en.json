@@ -92,6 +92,7 @@
   "msgs.card": "[Card] {title}",
   "msgs.send": "Send",
   "msgs.yesterday": "Yesterday",
+  "msgs.date": "{mon} {d}",
   "msgs.today": "Today",
   "msgs.input.free": "Say something…",
   "msgs.input.disabled": "This conversation no longer exists.",

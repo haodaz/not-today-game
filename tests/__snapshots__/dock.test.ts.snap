@@ -4,6 +4,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
 {
   "1": [
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/claude.svg",
       "id": "claude",
@@ -12,6 +13,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": null,
     },
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/files.svg",
       "id": "files",
@@ -20,6 +22,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": "此位置没有文件。",
     },
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/trash.svg",
       "id": "trash",
@@ -28,6 +31,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": "回收站是空的。",
     },
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/settings.svg",
       "id": "settings",
@@ -36,6 +40,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": "部分设置由你的组织管理。",
     },
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/calendar.svg",
       "id": "calendar",
@@ -46,6 +51,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
   ],
   "13": [
     {
+      "alive": 0,
       "gone": true,
       "icon": "/os/claude.svg",
       "id": "claude",
@@ -54,6 +60,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": "该应用已由管理员卸载。",
     },
     {
+      "alive": 1,
       "gone": false,
       "icon": "/os/files.svg",
       "id": "files",
@@ -62,6 +69,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": "此位置没有文件。",
     },
     {
+      "alive": 1,
       "gone": false,
       "icon": "/os/trash.svg",
       "id": "trash",
@@ -70,24 +78,27 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": "回收站是空的。",
     },
     {
+      "alive": 1,
       "gone": false,
       "icon": "/os/settings.svg",
       "id": "settings",
       "kuro": null,
       "name": "设置",
-      "window": "部分设置由你的组织管理。",
+      "window": "全部设置由你的组织管理。",
     },
     {
+      "alive": 1,
       "gone": false,
       "icon": "/os/calendar.svg",
       "id": "calendar",
       "kuro": null,
       "name": "日历",
-      "window": "今天没有日程。",
+      "window": "今天没有日程。日历只剩下今天这一页。",
     },
   ],
   "7": [
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/claude.svg",
       "id": "claude",
@@ -96,6 +107,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": null,
     },
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/files.svg",
       "id": "files",
@@ -104,6 +116,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": "此位置没有文件。",
     },
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/trash.svg",
       "id": "trash",
@@ -112,6 +125,7 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": "回收站是空的。",
     },
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/settings.svg",
       "id": "settings",
@@ -120,12 +134,13 @@ exports[`dockFor(day) > snapshot: days 1, 7, 13 (the Claude tile: line 1, line 2
       "window": "部分设置由你的组织管理。",
     },
     {
+      "alive": 0,
       "gone": false,
       "icon": "/os/calendar.svg",
       "id": "calendar",
       "kuro": null,
       "name": "日历",
-      "window": "今天没有日程。",
+      "window": "今天没有日程。已与你的组织同步。",
     },
   ],
 }

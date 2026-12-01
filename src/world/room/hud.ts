@@ -57,7 +57,8 @@ import { printsOnDesk } from "@state/days/prints";
 import { sheetLayer, viewfinderLayer } from "./viewfinder";
 import { wakeHost } from "./wake";
 import { roomHost } from "./outside";
-import { desk3dOn, FACE_LOCATE_IDS, glowTarget, room3dOn, roomPick } from "./desk3d";
+import { desk3dOn, doorFields, FACE_LOCATE_IDS, glowTarget, mealField, room3dOn, roomPick } from "./desk3d";
+import { ENDING_KINDS } from "../../ui/title/table";
 
 /** L7: the day the heart-rate widget appears (stages.json if it says; else day 9's narration). */
 export const HEART_RATE_FROM_DAY: number = (stagesFile as { heartRateFromDay?: number }).heartRateFromDay ?? 9;
@@ -408,6 +409,7 @@ function faceChip(id: string, action: string, state: State, events: readonly Gam
       if (id === "screen-left") return own("room.chip.monitorL", "hud.cam.screen");
       if (id === "screen-right") return own("room.chip.monitorR", "hud.cam.screen");
       if (id === "door") return own("room.chip.door", "hud.cam.door");
+      if (id === "chair") return own("room.chip.chair", "room.chair"); // room-3d-gaps R4
       return own("room.chip.desk", "hud.cam.desk");
     case "tower-power":
       return own("room.chip.tower", "room.tower.off");
@@ -418,7 +420,7 @@ function faceChip(id: string, action: string, state: State, events: readonly Gam
     case "window-out":
       return t("room.chip.glass");
     case "room-look": {
-      const look = id === "coat" || id === "bag" ? id : "door";
+      const look = id === "coat" || id === "bag" || id === "lock" ? id : "door";
       return hasString(`room.chip.look.${look}`) ? t(`room.chip.look.${look}`) : null;
     }
     case "bed":
@@ -698,6 +700,21 @@ export function doorStep(state: State, events: readonly GameEvent[], session: Se
   const at = beat?.state ?? null;
   return (at ? nextInputs(at)[0] : undefined) ?? null;
 }
+
+/**
+ * room-3d-gaps R1 / R3 / R6: the live fields the room frame is told for a facing, from the same state
+ * the photo views read — the door's delivery, today's meal on the table, the endings on the bed.
+ */
+export function faceRoomFields(state: State, events: readonly GameEvent[], session: Session): { mealState: "none" | "there" | "eaten"; figures: readonly string[]; doorChain: boolean; doorHand: "none" | "bag" | "blood"; doorBag: boolean } {
+  const meal = doorMeal(state, events, session);
+  const doorBeat = meal ? (session.door && session.door.meal === meal && session.door.day === state.day ? session.door : startDoor(mealView(state.day, meal, state, events, session.clock.time)!)) : null;
+  const lc = loopContext(state, events);
+  return {
+    ...doorFields(doorBeat ? { at: doorBeat.state, bleeding: bleedingToday(events, state.day) } : null),
+    mealState: mealField(lc ? deskMeal(lc) : null),
+    figures: ENDING_KINDS.filter((k) => session.collection.endings[k] > 0).map((k) => `figure-${k}`),
+  };
+}
 function doorContent(state: State, events: readonly GameEvent[], session: Session, frame = false): SafeHtml {
   const meal = doorMeal(state, events, session);
   if (!meal) return html``;
@@ -907,7 +924,8 @@ export function renderRoom(model: RoomModel): SafeHtml {
   // room-3d-room R1 / R2: on the frame days the four facings are the shared room frame too (day beats only)
   const room3d = room3dOn(state.day, session);
   const frame = desk3d || room3d;
-  const scene = room3d ? (waiting || dream ? null : html`${faceMarks(state, events, session, view)}${door ? doorContent(state, events, session, true) : null}${view === "room" ? figureCard(session.collection, session.figureOpen) : null}`) : desk3d ? (waiting || dream ? null : deskMarks(state, events, session)) : waiting || dream ? null : lying ? ceilingHits() : door ? html`${lookHits("door")}${switchHit("door", session)}${doorContent(state, events, session)}` : hotView ? html`${shotHits(hotView, state, events, session)}${kept}` : (flat ?? table);
+  // room-3d-gaps R5: lying over the frame keeps the rise pill and the ceiling-lamp hit (HTML), no photo ceiling
+  const scene = room3d ? (waiting || dream ? null : html`${lying ? ceilingHits() : faceMarks(state, events, session, view)}${door ? doorContent(state, events, session, true) : null}${figureCard(session.collection, session.figureOpen)}`) : desk3d ? (waiting || dream ? null : deskMarks(state, events, session)) : waiting || dream ? null : lying ? ceilingHits() : door ? html`${lookHits("door")}${switchHit("door", session)}${doorContent(state, events, session)}` : hotView ? html`${shotHits(hotView, state, events, session)}${kept}` : (flat ?? table);
   // The held item sits over everything but the dialogue box (held-object.html).
   // camera-viewfinder: the viewfinder (R1) and the sheet in hand (R3) take the held layer's place;
   // the viewfinder also hides the HUD (the list, the corner, the buttons, Kuro's body).

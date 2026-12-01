@@ -26,6 +26,9 @@ import type { State } from "@state/types.gen";
 import { deliveryUnitMs } from "@world/loop/waiting";
 import { previewParam, startPreview } from "@world/loop/preview";
 import { splatForGame } from "@world/room/splat";
+import { doorMeal } from "@world/room/hud";
+import { DOOR_STATES, type DoorState } from "@world/delivery/door";
+import { ENDING_KINDS, type EndingKind } from "./ui/title/table";
 import { fxForGame } from "@world/room/fx/layer";
 import { createHandLayer } from "@world/objects/layer";
 import { createRoom3dLayer } from "@world/room/outside";
@@ -240,6 +243,10 @@ function startGame(store: Store, saved: boolean, prologue = false): void {
     if (lt) queueLaunchIntro(s, lt, s.launchShow);
     game.rerender();
   }
+  // Dev (2026-12-01): `&at=23:00` moves the clock on after everything above (booting resets it to the morning),
+  // to look at what has come in by then (an evening message, Dad's chat) without playing the day.
+  const atParam = import.meta.env.DEV ? params.get("at") : null;
+  if (atParam && /^\d{2}:\d{2}$/.test(atParam)) { game.session.clock = { ...game.session.clock, time: atParam > game.session.clock.time ? atParam : game.session.clock.time }; game.rerender(); }
   // Debug, beside ?day=N (a debug run is never saved): `&night=1` / `&shutdown=1` put that day's
   // night or shutdown beat in the box at once, staged as at bedtime; nothing is logged.
   if (!saved) {
@@ -274,6 +281,32 @@ function startGame(store: Store, saved: boolean, prologue = false): void {
       game.session.endingPage = { phase: endpage, startMs: Date.now(), skipped: false, step: 1 };
       game.rerender();
     }
+  }
+  // room-3d-gaps R1 (dev): `&door=chainOpen|holding|onDesk|...` forces the day's door beat so the
+  // delivery (the chain, the hand, the bag) is on the frame door view without playing it.
+  const doorAt = params.get("door");
+  if (import.meta.env.DEV && doorAt && (DOOR_STATES as readonly string[]).includes(doorAt)) {
+    const st = game.session;
+    // the door shows a delivery only when a meal has arrived (doorMeal, the photo's rule too): order one and let it arrive
+    if (!doorMeal(store.getState(), store.getEvents(), st)) {
+      store.appendEvent({ kind: "order", meal: "lunch", shopId: "huangmenji", itemId: "hmj", t: "11:30" } as never);
+      store.appendEvent({ kind: "step", name: "delivery:arrives:lunch", t: "12:04" } as never);
+      // 已送达 is read off the clock (mealView: now >= the arrival), so the jump stands after it
+      if (st.clock.time < "12:30") st.clock = { ...st.clock, time: "12:30" };
+    }
+    const state = store.getState();
+    const meal = doorMeal(state, store.getEvents(), st) ?? (st.clock.time < "17:00" ? "lunch" : "dinner");
+    st.door = { day: state.day, meal, state: doorAt as DoorState };
+    game.rerender();
+  }
+  // room-3d-gaps R6 (dev): `&figures=good+bad` puts those endings' figurines on the bed (the profile is empty on a jump).
+  const figuresParam = params.get("figures");
+  if (import.meta.env.DEV && figuresParam) {
+    const kinds = figuresParam.split(/[+ ]/).filter((k) => (ENDING_KINDS as readonly string[]).includes(k)) as EndingKind[];
+    const endings = { ...game.session.collection.endings };
+    for (const k of kinds) endings[k] = Math.max(1, endings[k]);
+    game.session.collection = { ...game.session.collection, endings };
+    game.rerender();
   }
 }
 
@@ -315,6 +348,10 @@ if (jump !== null) {
       console.warn(`?upgraded: ${id} skipped (${(e as Error).message})`); // not offered yet on this day
     }
   }
+  // room-3d-gaps R3 (dev): `&meal=there` takes today's meal in (a pickup), so the window table shows it.
+  if (import.meta.env.DEV && params.get("meal") === "there") store.appendEvent({ kind: "pickup", meal: (params.get("t") ?? "09:00") < "17:00" ? "lunch" : "dinner" } as never);
+  // room-3d-gaps R1 (dev): `&bleed=1` marks today bleeding, so `&door=holding` shows the bleeding hand.
+  if (import.meta.env.DEV && params.get("bleed") === "1") store.appendEvent({ kind: "chat", q: 1, taboo: "blood" } as never);
   // Dev only (2026-11-18): `&prologue=1` plays the opening dream first, to look at its scenes.
   startGame(store, false, import.meta.env.DEV && params.get("prologue") === "1");
   // Dev only (2026-11-09): a debug run signs in too, so Kuro answers online (kuroOnline needs a

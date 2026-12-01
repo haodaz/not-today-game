@@ -1,0 +1,186 @@
+{
+ "obj_calculator_stance.png": [
+  72,
+  79
+ ],
+ "obj_camera_stance.png": [
+  89,
+  87
+ ],
+ "obj_chick_stance.png": [
+  70,
+  83
+ ],
+ "obj_dictionary_stance.png": [
+  73,
+  83
+ ],
+ "obj_iccard_stance.png": [
+  63,
+  82
+ ],
+ "obj_pager_stance.png": [
+  77,
+  65
+ ],
+ "obj_phone_stance.png": [
+  49,
+  84
+ ],
+ "obj_tape_stance.png": [
+  75,
+  86
+ ],
+ "obj_calculator_strike.png": [
+  85,
+  88
+ ],
+ "obj_camera_strike.png": [
+  88,
+  67
+ ],
+ "obj_chick_strike.png": [
+  70,
+  83
+ ],
+ "obj_dictionary_strike.png": [
+  77,
+  80
+ ],
+ "obj_iccard_strike.png": [
+  92,
+  84
+ ],
+ "obj_pager_strike.png": [
+  86,
+  66
+ ],
+ "obj_phone_strike.png": [
+  72,
+  80
+ ],
+ "obj_tape_strike.png": [
+  85,
+  74
+ ],
+ "obj_calculator_hurt.png": [
+  67,
+  82
+ ],
+ "obj_camera_hurt.png": [
+  69,
+  77
+ ],
+ "obj_chick_hurt.png": [
+  70,
+  83
+ ],
+ "obj_dictionary_hurt.png": [
+  88,
+  89
+ ],
+ "obj_iccard_hurt.png": [
+  72,
+  81
+ ],
+ "obj_pager_hurt.png": [
+  74,
+  74
+ ],
+ "obj_phone_hurt.png": [
+  80,
+  92
+ ],
+ "obj_tape_hurt.png": [
+  72,
+  80
+ ],
+ "obj_calculator_assim.png": [
+  60,
+  60
+ ],
+ "obj_camera_assim.png": [
+  63,
+  61
+ ],
+ "obj_chick_assim.png": [
+  70,
+  83
+ ],
+ "obj_dictionary_assim.png": [
+  67,
+  60
+ ],
+ "obj_iccard_assim.png": [
+  59,
+  61
+ ],
+ "obj_pager_assim.png": [
+  70,
+  60
+ ],
+ "obj_phone_assim.png": [
+  56,
+  61
+ ],
+ "obj_tape_assim.png": [
+  62,
+  62
+ ],
+ "he-flip.png": [
+  125,
+  118
+ ],
+ "he-stance.png": [
+  83,
+  122
+ ],
+ "he-strike.png": [
+  124,
+  114
+ ],
+ "he-throw.png": [
+  115,
+  121
+ ],
+ "kuro-you.png": [
+  61,
+  125
+ ],
+ "none-flip.png": [
+  145,
+  128
+ ],
+ "none-stance.png": [
+  61,
+  116
+ ],
+ "none-strike.png": [
+  115,
+  113
+ ],
+ "none-throw.png": [
+  105,
+  112
+ ],
+ "she-flip.png": [
+  115,
+  117
+ ],
+ "she-stance.png": [
+  73,
+  121
+ ],
+ "she-strike.png": [
+  105,
+  115
+ ],
+ "she-throw.png": [
+  111,
+  114
+ ],
+ "q-kuro.png": [
+  43,
+  52
+ ]
+}

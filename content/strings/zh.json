@@ -85,6 +85,7 @@
   "msgs.card": "[卡片] {title}",
   "msgs.send": "发送",
   "msgs.yesterday": "昨天",
+  "msgs.date": "{m}月{d}日",
   "msgs.today": "今天",
   "msgs.input.free": "说点什么…",
   "msgs.input.disabled": "这个会话已经不存在了。",
