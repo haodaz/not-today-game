@@ -122,10 +122,9 @@
 
 /* opening R1: the name printed into a shipping label, a cardboard box rising behind it, the label
    stuck onto its side, a hold, the fade to black. 320 × 180 label, thin grey rules, the name in a
-   monospace print font at −1.5°; kraft #B98B5E box with darker flaps and a tape strip (or
-   /room/box/case.png when present). */
+   monospace print font at −1.5°; kraft #B98B5E box with darker flaps and a tape strip (there is no case picture: drawn in CSS only). */
 .opening-scene{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);animation:m-fade-in 300ms ease both}
-.opening-box{position:absolute;left:50%;top:50%;width:520px;height:360px;margin:-150px 0 0 -260px;background:url(/room/box/case.png) center/cover no-repeat,#B98B5E;border-radius:4px;box-shadow:inset 0 -18px 0 rgba(0,0,0,.12),0 20px 50px rgba(0,0,0,.6);transform:translateY(120%);opacity:0;transition:transform 600ms cubic-bezier(.2,.8,.2,1),opacity 400ms}
+.opening-box{position:absolute;left:50%;top:50%;width:520px;height:360px;margin:-150px 0 0 -260px;background:#B98B5E;border-radius:4px;box-shadow:inset 0 -18px 0 rgba(0,0,0,.12),0 20px 50px rgba(0,0,0,.6);transform:translateY(120%);opacity:0;transition:transform 600ms cubic-bezier(.2,.8,.2,1),opacity 400ms}
 .opening-box .flap{position:absolute;top:-34px;width:50%;height:40px;background:#9C7046}
 .opening-box .flap.l{left:0;transform:skewX(-18deg);transform-origin:bottom}
 .opening-box .flap.r{right:0;transform:skewX(18deg);transform-origin:bottom}

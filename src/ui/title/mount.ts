@@ -324,7 +324,7 @@ export function mountTitle(root: HTMLElement, deps: TitleDeps): { destroy: () =>
       });
     };
     later(Math.max(LAMP_MS, OPENING.columnMs), () => {
-      playSfx("label-print", model.muted);
+      playSfx("key-press", model.muted); // the label types itself letter by letter (there never was a label-print sound: a 404 each start, Kiro 2026-12-02)
       type(0);
     });
   }

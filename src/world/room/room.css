@@ -438,7 +438,7 @@ body:has(.dlg.kuro.chat) .hud-kuro.talking{visibility:hidden}
    seen from above. Cardboard browns from CSS; if /room/box/*.png exist they back the case and boxes. */
 .case-layer{position:absolute;inset:0;z-index:40}
 .case-dim{position:absolute;inset:0;border:0;padding:0;margin:0;background:rgba(10,10,12,.55);cursor:default}
-.case{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:22px;border-radius:14px;background:#7a5a3a url(/room/box/case.png) center/cover;box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.2)}
+.case{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:22px;border-radius:14px;background:#7a5a3a;box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.2)}
 .case-grid{display:grid;grid-template-columns:repeat(3,96px);grid-template-rows:repeat(3,96px);gap:14px}
 .case-slot{width:96px;height:96px;border-radius:8px;box-sizing:border-box;padding:0}
 /* An opened box leaves an empty slot: the case's own bottom, darker cardboard in a shallow recess
