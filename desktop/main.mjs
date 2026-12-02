@@ -108,7 +108,17 @@ function createWindow() {
 
   // Self-check only: `NT_OFFLINE=1` cuts the window's network (navigator.onLine false, requests fail), to
   // look at the offline title (desktop-shell R3). The game's own files come through app://, not the network.
-  if (shotPath && process.env.NT_OFFLINE === "1") win.webContents.session.enableNetworkEmulation({ offline: true });
+  // (session.enableNetworkEmulation cuts requests but leaves navigator.onLine true; the DevTools protocol's
+  // offline condition sets both, as a machine with no connection does.)
+  if (shotPath && process.env.NT_OFFLINE === "1") {
+    win.webContents.session.enableNetworkEmulation({ offline: true });
+    try {
+      win.webContents.debugger.attach("1.3");
+      void win.webContents.debugger.sendCommand("Network.enable").then(() => win.webContents.debugger.sendCommand("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 }));
+    } catch (err) {
+      console.error("[nt] offline emulation failed", err);
+    }
+  }
 
   win.loadURL(devUrl ? `${devUrl}/index.html${startQuery}` : `app://game/index.html${startQuery}`);
 
