@@ -5,11 +5,11 @@
       "say": [
         {
           "k": "narration",
-          "t": "White. White outside the window, white walls."
+          "t": "White. White outside the window. The patches on the wall have joined up."
         },
         {
           "k": "narration",
-          "t": "Most of the words on screen white.",
+          "t": "A few lines on the screen have walked off on their own.",
           "where": "screen"
         },
         {
