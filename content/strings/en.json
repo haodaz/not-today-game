@@ -238,6 +238,7 @@
   "auth.guest": "Continue as a guest",
   "auth.guestHint": "A guest's saves stay on this device; you can bind an email later in Settings.",
   "auth.hint": "Password: at least 6 characters. On another device, the same email and password continue the run.",
+  "auth.offline": "Signing in needs a connection. You can play as a guest for now.",
   "auth.busy": "One moment…",
   "auth.error": "Wrong email or password. Try again.",
   "auth.errorRegister": "Could not register: check the email, use at least 6 characters, or the address is already registered.",

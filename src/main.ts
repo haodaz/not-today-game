@@ -6,6 +6,8 @@
 // `?beat=night&t=23:41` sets the stand-in clock; `?view=desk|desktop|door`, `?focus=right`;
 // `&night=1` / `&shutdown=1` preview that day's night or shutdown beat (world/loop/preview.ts).
 // The game opens in English (README); `?lang=zh` opens in Chinese.
+// desktop-shell R2: seed the disk save into localStorage before anything reads it (no-op on the web).
+import "./desktop/boot-save";
 import "./world/desktop/desktop.css";
 import { watchIdleLoops } from "@world/dialogue/idle";
 import { watchKuroDrag } from "@world/desktop/kuro/drag";

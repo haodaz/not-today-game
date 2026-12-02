@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "main": "desktop/main.mjs",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,7 +12,11 @@
     "typecheck": "tsc --noEmit",
     "gen:state": "node scripts/gen-state-types.ts",
     "validate": "node scripts/validate-content.ts",
-    "bundle:kuro": "node scripts/bundle-kuro-content.ts"
+    "bundle:kuro": "node scripts/bundle-kuro-content.ts",
+    "desktop": "npm run build && electron .",
+    "desktop:dev": "NT_DEV_URL=http://localhost:5173 electron .",
+    "desktop:dist": "npm run build && electron-builder --mac zip --win zip",
+    "desktop:dist:mac": "npm run build && electron-builder --mac zip"
   },
   "dependencies": {
     "@mkkellogg/gaussian-splats-3d": "0.4.7",
@@ -21,10 +26,41 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "electron": "^45.6.0",
+    "electron-builder": "^25.1.8",
     "fast-check": "4.10.2",
     "happy-dom": "21.0.4",
     "typescript": "7.0.2",
     "vite": "8.3.5",
     "vitest": "5.0.5"
+  },
+  "build": {
+    "appId": "com.nottoday.game",
+    "productName": "NOT TODAY",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "desktop/**/*",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "desktop/main.mjs"
+    },
+    "asar": true,
+    "mac": {
+      "target": [
+        "zip"
+      ],
+      "category": "public.app-category.games",
+      "icon": "public/icon-512.png"
+    },
+    "win": {
+      "target": [
+        "zip"
+      ],
+      "icon": "public/icon-512.png"
+    }
   }
 }
